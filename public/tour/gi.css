@@ -1,0 +1,15 @@
+#gi-bar{display:flex;align-items:center;gap:4px;padding:3px;border-radius:9px;background:#ebe9df;border:1px solid #d5cfc1;font-size:13px}
+#gi-bar button{padding:8px 16px;border-radius:6px}
+#gi-bar button[aria-pressed=true]:enabled{background:#294737;color:white}
+#gi-help{font-size:11px;color:#686b60;margin:0 11px 0 8px}
+#gi-bar label{white-space:nowrap;padding:0 8px;font-size:12px;cursor:pointer}
+#gi-bar label:has(input:disabled){opacity:.42}
+#gi-bar input{accent-color:#294737;vertical-align:middle;margin:0 4px 2px 0}
+#gi-reset{color:#274335;font-weight:600}
+header .title{color:inherit;text-decoration:none;white-space:nowrap}
+#gi-bar{white-space:nowrap}
+@media(max-width:1130px){#gi-help{display:none}#gi-bar button{padding:7px 10px}#modes button{padding:5px 9px}}
+@media(max-width:990px){header .title div,#modes svg{display:none}header{gap:6px;padding:8px 12px}}
+@media(max-width:790px){header{flex-wrap:wrap}#modes{flex:auto}#modes button{flex:1;font-size:13px}#gi-bar button{font-size:12px;padding:6px 7px}#gi-bar label{padding:0 3px}}
+@media(max-width:530px){#modes{width:100%}.seal{width:27px;height:32px;font-size:19px}header .title div{display:block}.title p{display:none}header h1{font-size:16px}body:has(#stage[data-mode=home]) header .title div,body:has(#gi-reset:not([hidden])) header .title div{display:none}}
+@media(max-width:380px){header .title div{display:none}}

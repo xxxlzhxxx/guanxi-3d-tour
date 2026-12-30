@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
+<title>观玺 · 全区 3D 漫游</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="sunlight.css?v=32">
+<link rel="stylesheet" href="gi.css"><link rel="stylesheet" href="../district/style.css?v=7"></head><body>
+<header><a href="../index.html" class="title" title="查看同机位对比"><span class="seal" aria-hidden="true">玺</span><div><h1>建发越秀 · 观玺</h1><p>全区光影实验　/　21 栋</p></div></a>
+<div id="gi-bar">
+<button data-gi="0" aria-pressed="false">A　原版</button>
+<button data-gi="1" aria-pressed="true">B　C++ 光照</button>
+<label><input type="checkbox" id="win-effect" checked>窗影</label>
+<span id="gi-help">按 G 切换</span><button id="gi-reset" hidden>恢复冬日</button></div>
+<nav id="modes" aria-label="浏览方式">
+<button type="button" data-view="overview" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>全局鸟瞰</button>
+<button type="button" data-view="floor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h10v17m0-13h4v13M3 21h18M8 8h4m-4 4h4m-4 4h4"/></svg>楼层看景</button>
+<button type="button" data-view="walk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></svg>自由漫游</button></nav></header>
+<main id="stage" aria-label="三维模型" data-mode="overview">
+<img id="fallback" src="../overview.png?v=36" alt="住宅与园林的全区鸟瞰">
+<select id="landscape" aria-label="园区视角">
+<option value="overview">全区鸟瞰</option><option value="district">周边总览 · 视野与日照</option>
+<optgroup label="观玺 · 东门">
+<option value="gateModel">东门全景 · 门楼与两池</option>
+<option value="guanxiGate">观玺 · 东门正面</option>
+<option value="bronzeDoor">铜门与金匾</option>
+<option value="streetJets">临街长池 · 一排低喷</option>
+<option value="springPlan">花形涌泉与长池 · 俯看</option>
+<option value="springFront">门前平视涌泉</option>
+<option value="jadeSpring">池畔近看水景</option>
+<option value="springGate">镜池回望东门</option>
+<option value="gateLobby">门厅内望向铜门</option>
+<option value="gateCeiling">门厅 · 灯槽与画屏</option>
+<option value="concierge">青玉礼宾台</option>
+</optgroup>
+<optgroup label="沿街围墙 · 示意">
+<option value="feiliGateLook">金隅翡丽 · 石墙与铁艺</option>
+<option value="taoGateLook">富力桃园 C 区 · 沿街栅栏</option>
+<option value="gardenGateLook">龙樾海序 · 东侧景墙</option>
+<option value="officeGateLook">金隅科技园 · 园区入口</option>
+</optgroup>
+<optgroup label="西三旗">
+<option value="xisanqiLook">西侧街区 · 总览</option>
+<option value="xinduLook">新都路口 · 程远大厦</option>
+<option value="mixcLook">西三旗万象汇 · 转角</option>
+<option value="jinyuLook">金隅科技园 · 两期</option>
+<option value="mapleLook">枫丹丽舍 · 住宅区</option>
+<option value="feiliLook">金隅翡丽 · 新都路北</option>
+<option value="lanjueFront">蓝爵堡 · 洋房近景</option>
+<option value="mixcFront">万象汇 · 入口近景</option>
+<option value="chengyuanCourt">程远大厦 · 前院与两翼</option>
+<option value="chengyuanFront">程远大厦 · 近景</option>
+<option value="mapleFront">枫丹丽舍 · 近景</option>
+<option value="mapleGateFront">枫丹丽舍 · 东门近景</option>
+<option value="bailuFront">白露公馆 · 近景</option>
+<option value="feiliFront">金隅翡丽 · 近景</option>
+<option value="planeLook">新都路 · 法国梧桐</option>
+<option value="makersLook">金隅智造工场 · 厂区</option>
+<option value="campusLook">西小口路 · 研发园</option>
+</optgroup>
+<optgroup label="周边住宅"><option value="longyueLook">龙樾海序 · 南立面</option><option value="moonLook">奥海明月 · 楼间</option><option value="huahongLook">华鸿家园 · 鸟瞰</option></optgroup>
+<optgroup label="住宅近景">
+<option value="luxinFront">芦欣家园 · 近景</option>
+<option value="oneFront">奥森 ONE · 近景</option>
+<option value="taoAFront">富力桃园 A 区 · 板楼与塔楼</option>
+<option value="taoBFront">富力桃园 B 区 · 近景</option>
+<option value="taoCFront">富力桃园 C 区 · 近景</option>
+<option value="siliconGate">硅谷小区 · 南门</option>
+<option value="siliconFront">硅谷小区 · 近景</option>
+<option value="forestFront">森林大第 · 近景</option>
+</optgroup>
+<optgroup label="东北街区"><option value="luxinLook">芦欣家园 · 鸟瞰</option><option value="forestLook">森林大第 · 南北区</option><option value="northernLook">富力桃园 A、B、C 区与硅谷小区</option><option value="infillLook">建材城东二里与富力桃园 B 区</option><option value="metroLook">13 号线 · 东小口站（规划）</option><option value="hexinLook">贺新公园 · 鸟瞰</option></optgroup>
+<optgroup label="街区与道路"><option value="streetsLook">建材城中路 · 新都路口</option><option value="xinduRoadLook">建材城东路 · 四车道</option><option value="avenueLook">建材城东路 · 主辅路林带</option><option value="icbcLook">工行园区 · 围墙</option><option value="keshiLook">工行西侧 · 科实园区</option><option value="mallLook">南侧综合体 · 分栋</option><option value="southLook">中东路 · 高压线</option></optgroup>
+<optgroup label="公园与远眺"><option value="parkLook">东小口公园 · 溪岸</option><option value="bendLook">东小口公园 · 转角桥与入口</option><option value="wireLook">中东路 · 架空线</option><option value="skylineLook">南向远眺 · 奥运塔与盘古大观</option></optgroup>
+<optgroup label="住宅与门庭"><option value="westCrowns25">西区 · 天际线</option><option value="crown20">20 号楼 · 南立面</option><option value="jadeEast26">东主门 · 门庭</option></optgroup><optgroup label="单元门前"><option value="entryGarden">12 号楼 · 门前花园</option><option value="entryWalk">12 号楼 · 入户近景</option><option value="greenLane">9 号楼 · 林荫步道</option></optgroup>
+<optgroup label="主园林"><option value="garden">主园林 · 水庭全景</option><option value="islandGrove">曲水 · 树岛与叠石</option><option value="bridgeEye">曲桥 · 临水看景</option><option value="gardenStone">南岸 · 林下叠石</option></optgroup>
+<optgroup label="楼间园林"><option value="northLawn">北庭 · 林间草坪</option><option value="playGarden">南庭 · 亲子花园</option><option value="lawnCourt">南庭 · 草坪花境</option></optgroup>
+<optgroup label="下沉水庭"><option value="courtPhoto">水庭 · 短桥与树岛</option><option value="southBank">南岸 · 亲水步道</option><option value="courtDiagonal">水庭 · 亭与廊桥</option><option value="bankEye">池岸 · 临水视角</option><option value="courtReverse">门庭 · 回望水院</option></optgroup><optgroup label="抬板下方"><option value="plinth">南侧 · 板下近景</option><option value="plinthCorner">南侧 · 转角全景</option><option value="arcade">街坊路 · 板下廊道</option><option value="returnDetail">板下 · 檐底近景</option></optgroup>
+</select>
+<section class="panel" id="floor-tools" aria-label="楼层看景" hidden>
+<label>楼栋<select id="building"></select></label><label>楼层<select id="level" data-floor-select></select></label>
+<label id="flat-label" hidden>户位<select id="flat">
+<option value="3">一单元东户</option><option value="2">一单元西户</option>
+<option value="1">二单元东户</option><option value="0">二单元西户</option>
+</select></label>
+<fieldset id="facing"><legend>看景朝向</legend><div class="switch"><button type="button" data-side="south" aria-pressed="true">朝南</button><button type="button" data-side="north" aria-pressed="false">朝北</button></div></fieldset>
+<label hidden id="a3-selector">80㎡ 户位<select id="a3-flat"></select></label><button id="enter-a3" hidden>进入 80㎡ 样板间</button>
+<button id="enter-home" hidden>进入 118㎡ 样板间</button>
+<label id="room-label" hidden>118㎡ · 房间定位<select id="room"></select></label>
+<label id="guide-label" hidden><input type="checkbox" id="guide">步行前往</label>
+<button id="decor-toggle" hidden aria-controls="decor" aria-expanded="false">软装</button>
+<button id="controls-toggle" hidden aria-controls="home-controls" aria-expanded="false">门柜与灯光</button>
+<button id="leave-home" hidden>退出户型</button>
+</section>
+<button id="slide-control" type="button" hidden></button>
+<aside id="home-controls" aria-label="门柜与灯光" hidden>
+<div class="decor-row"><div class="switch"><button id="doors-tab" aria-pressed="true">门扇</button><button id="cabinets-tab" aria-pressed="false">收纳</button><button id="lights-tab" aria-pressed="false">灯光与电视</button></div>
+<button id="controls-close" aria-label="收起门柜与灯光">×</button></div>
+<div id="presets"></div>
+<div id="switch-list"></div>
+<div id="control-note"></div>
+</aside>
+<aside id="decor" aria-label="软装管理" hidden>
+<div class="decor-row"><strong>软装</strong><button type="button" id="decor-close" aria-label="收起软装">×</button></div>
+<div class="decor-row"><button id="decor-off">全屋清空</button><button id="decor-on">全屋恢复</button></div>
+<div class="decor-row decor-section"><select aria-label="软装房间"></select><output></output><button id="decor-room"></button></div>
+<details id="placement" hidden>
+<summary>平面摆放</summary>
+<div class="decor-row"><select id="place-item" aria-label="选择要移动的家具"></select><span id="place-angle"></span></div>
+<canvas width="720" height="720" tabindex="0" id="place-map" aria-label="家具平面图，拖动家具或按方向键移动五厘米"></canvas>
+<div class="decor-row"><button id="place-left">↶ 15°</button><button id="place-right">↷ 15°</button><button id="place-undo">撤销</button><button id="place-origin">复位</button></div>
+<p id="place-info" role="status"></p>
+<div class="decor-row"><button id="place-save">保存布局</button><button id="place-load">读取布局</button><button id="place-clear">全部复位</button></div>
+<small>只保存客餐厅的位置和角度，保存在此浏览器。</small>
+</details>
+<details id="chair-preview" hidden>
+<summary>座椅试摆 · 商品图 / GLB</summary>
+<p>点击商品图可取色。用 Seed3D 等生成带贴图的 GLB 后，选取模型并填写实物尺寸即可试摆。文件只在本页使用。</p>
+<input id="chair-input" type="file" aria-label="商品图或座椅模型" accept="image/jpeg,image/webp,image/png,.glb">
+<canvas id="chair-photo" hidden aria-label="点击商品图取色"></canvas>
+<div class="decor-row">
+<select id="chair-location" aria-label="试摆位置"><option value="all">全部六把</option></select>
+<label id="chair-color">面料<input type="color" id="chair-tint" value="#80a9a2"></label>
+<label id="chair-flip" hidden><input type="checkbox" id="chair-reverse">转向 180°</label>
+</div>
+<div id="chair-measures">
+<label>宽 cm<input type="number" id="chair-width" required min="30" max="60" value="52" step=".1"></label>
+<label>深 cm<input type="number" id="chair-depth" required min="30" max="60" value="50" step=".1"></label>
+<label>高 cm<input type="number" id="chair-height" required min="40" max="130" value="84.3" step=".1"></label>
+</div>
+<div class="decor-row"><button id="chair-reset">还原所选</button><button id="chair-apply">放到餐桌旁</button></div>
+<div id="chair-message" role="status"></div>
+</details>
+<ul></ul>
+</aside>
+<section class="panel" id="walk-tools" aria-label="自由漫游" hidden>
+<button id="walk-toggle" type="button" aria-expanded="true" aria-controls="walk-options" title="收起漫游面板" aria-label="收起漫游面板"><span>漫游</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10.5 8 5.5l5 5"/></svg></button>
+<div id="walk-options">
+<fieldset><legend>漫游方式</legend><div class="switch"><button id="on-foot" aria-pressed="true">步行</button><button id="takeoff" aria-pressed="false">飞行</button></div></fieldset>
+<label>步行起点<select id="walk-start"><option value="eastStreet">东门 · 街边看门楼</option><option value="east">东门前庭</option><option value="glassGate">东门 · 对开小门</option><option value="foyer">东门 · 门厅</option><option value="innerCourt">东门 · 入园水庭</option><option value="northCourt">8 号楼 · 北侧庭院</option><option value="bankWalk">水庭 · 南岸石桥</option><option value="flowerFoot">水庭 · 花阶下</option><option value="flowerTop">高园 · 花阶上</option><option value="entry12">12 号楼门前</option><option value="arcade">抬板下廊道</option><option value="roadEast">东侧人行道</option><option value="roadSouth">南侧人行道</option><option value="roadWest">西侧人行道</option><option value="roadNorth">北侧场边</option></select></label>
+<label>移动速度<select id="walk-speed"><option value="2">慢速</option><option value="5.5" selected>常速</option><option value="9">快速</option><option value="15">高速</option></select></label>
+<div id="street-grade" hidden title="东门内显示脚下相对街面的高度，外围道路显示园林抬板高差。数值为模拟估算。"><span></span><output aria-live="off"></output></div>
+<div id="altitude-tools" hidden><div class="alt-read"><span>飞行高度</span> <output id="altitude" aria-live="off" title="相对起飞点的高度"></output></div>
+<div class="flight-actions"><button data-step="KeyE" aria-label="上升" title="长按上升（E 或空格）">↑ 上升</button><button data-step="KeyQ" aria-label="下降" title="长按下降（Q）">↓ 下降</button><button id="land" title="落到附近可步行的地面">降落</button></div></div>
+</div>
+</section>
+<div id="walk-pad" hidden aria-label="触屏移动"><button data-step="KeyW" aria-label="前进">↑</button><div><button data-step="KeyA" aria-label="左移">←</button><button data-step="KeyS" aria-label="后退">↓</button><button data-step="KeyD" aria-label="右移">→</button></div></div>
+<div id="district-pins" hidden></div>
+<output id="district-picked" hidden></output>
+<button type="button" id="district-toggle" aria-expanded="false" aria-controls="district-panel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21h20M4 21V8l6-2v15m0-17 6-2v19m0-10 5 1v9M7 11v2m0 2v2m6-11v2m0 2v2m0 2v3"/></svg>周边</button>
+<section id="district-panel" aria-label="周边建筑" hidden>
+<div class="sun-head"><strong>周边建筑</strong><button id="district-close" aria-label="收起周边面板">×</button></div>
+<div class="district-row"><button id="district-go">周边总览</button><button id="district-guide">冬至 · 窗外示例</button></div>
+<div class="district-row"><button data-street="westGrade">西侧抬板</button><button data-street="eastGrade">东侧抬板</button><button data-street="whiteWall">工行白墙</button></div>
+<div class="district-row"><button data-street="keshi">科实园区</button><button data-street="riverside">东小口公园</button></div>
+<div class="district-row"><button data-street="parkGate">公园转角入口</button><button data-street="parkBridge">桥头看南岸</button></div>
+<div class="district-row"><button data-street="mixc">万象汇</button><button data-street="xindu">新都广场</button><button data-street="chengyuan">程远大厦</button></div>
+<div class="district-row"><button data-street="jinyu">金隅一期</button><button data-street="jinyuSouth">金隅二期</button><button data-street="industry">智造工场</button></div>
+<div class="district-row"><button data-street="maple">枫丹丽舍</button><button data-street="feili">翡丽西区</button><button data-street="lanjue">蓝爵堡</button></div>
+<div class="district-row"><button data-street="mapleGate">枫丹东门</button><button data-street="bailu">白露公馆</button></div>
+<div id="district-list"></div>
+<div class="block-line"><label><input type="checkbox" id="road-current"><span>中东路、建材城东侧路用现状路幅</span><small>路面约 12 m</small></label></div>
+<div class="district-row"><button id="district-all">隐藏全部</button><button id="district-reset">恢复默认</button></div>
+<div id="district-hit" hidden></div>
+<p>周边总览中，点地名或空地开始步行，点楼看高度。楼层看景时可用日照面板比较遮挡。</p>
+<details><summary>资料与估算范围</summary>
+<p>新都路北按<a href="https://www.sohu.com/a/776655945_121841658" target="_blank" rel="noopener">分区图与走访照片</a>及卫星影像定位。<a href="https://www.fang.com/xiaoqu/bj-1010760707/" target="_blank" rel="noopener">蓝爵堡</a>分四排，参考<a href="https://bj.58.com/xinfang/loupan/timeline-58826218.html" target="_blank" rel="noopener">六层洋房与叠拼资料</a>。校舍和住宅东段按楼群示意，楼高、分界和立面细节为估算。</p>
+<p>道路参照<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202509/4538735275745.pdf#page=14" target="_blank" rel="noopener">市政设计说明</a>。建材城中路现状总宽 45 米，双向六车道。建材城东路按现状各分带合计 41 米，双向四车道。黑泉东路、贺家村路、建昌西路采用设计断面。其余支路、路口展宽和转弯线位为近似。</p>
+<p>西侧沿街立面参照<a href="https://www.xzlsd.com/office_detail/1731.html" target="_blank" rel="noopener">程远大厦外景</a>、<a href="https://www.fang.com/xiaoqu/bj-1010025655/" target="_blank" rel="noopener">枫丹丽舍相册</a>及<a href="https://bj.jiwu.com/loupan/54391.html" target="_blank" rel="noopener">金隅翡丽实景</a>。<a href="https://www.amap.com/place/B000A7OY4E" target="_blank" rel="noopener">枫丹丽舍东门</a>按建材城中路定位，白露公馆为门旁白楼的称呼。楼排、层数及树冠均为示意。遮挡计算含住宅主坡顶，省略窗饰与新增绿植。</p>
+<p>西三旗按<a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener">Esri World Imagery</a>与高德地图估算路网和楼排。新都路口参考<a href="https://www.arcadis.cn/zh-cn/projects/asia/china/xisanqi-mixc-one" target="_blank" rel="noopener">万象汇设计方案</a>、<a href="https://www.amap.com/place/B000A8819H" target="_blank" rel="noopener">程远大厦位置</a>与<a href="https://m.huazhu.com/Hotel/Detail/1000962" target="_blank" rel="noopener">新都购物广场地址</a>。</p>
+<p>金隅科技园<a href="https://kw.beijing.gov.cn/xwdt/kcyx/xwdtscyqld/202203/t20220328_3805289.html" target="_blank" rel="noopener">一期</a>和<a href="https://kw.beijing.gov.cn/xwdt/kcyx/xwdtyqqy/202306/t20230630_3821408.html" target="_blank" rel="noopener">二期</a>各设六座。<a href="https://www.most.gov.cn/dfkj/bj/zxdt/202302/t20230221_184697.html" target="_blank" rel="noopener">智造工场</a>、<a href="https://beijing.anjuke.com/community/view/50369/jiedu/" target="_blank" rel="noopener">枫丹丽舍</a>和沿途校舍、厂区按楼群简化。楼高、立面及园区内部道路均为估算，名称和编号便于定位。</p>
+<p>住宅外观参考<a href="https://www.sohu.com/a/544697209_120256223" target="_blank" rel="noopener">芦欣家园</a>、<a href="https://www.wellcee.com/rent-apartment/1698327579749443" target="_blank" rel="noopener">奥森 ONE</a>、<a href="https://www.sohu.com/a/776655945_121841658" target="_blank" rel="noopener">富力桃园 A、B、C 区</a>、<a href="https://bjjingfang.com/index/xiaoqu/detail/id/2031.html" target="_blank" rel="noopener">硅谷小区</a>、<a href="https://esf.fang.com/loupan/1010021573/photo/" target="_blank" rel="noopener">森林大第</a>的实景照片。楼顶、窗型和配色为示意，窗位与设备布置未经逐栋核实。</p>
+<p>富力桃园参考<a href="https://m.dcbbs.com/p-61703.html" target="_blank" rel="noopener">项目资料</a>和<a href="https://bj.5i5j.com/sold/505039966.html" target="_blank" rel="noopener">C 区楼层记录</a>。A 区的三栋板楼由南到北暂按 6、11、9 层估算，靠路的两栋塔楼按 20 层。B 区为两排 11 层板楼。C 区按现状示意保留八栋，临街中段留空，模型层数为 18 至 21 层。西侧为<a href="https://ggzyfw.beijing.gov.cn/jyxxzbhxrgs/20240920/4673558.html" target="_blank" rel="noopener">建材城东二里</a>和<a href="https://zyk.bjhd.gov.cn/sjkf/jyzy/202606/t20260603_4817114.shtml" target="_blank" rel="noopener">富力桃园幼儿园</a>。楼体、层数和院落均为近似。</p>
+<p>天空光使用 <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven 的 Kloofendal 48d 天空全景</a>，太阳方向按所选日期与北京时间计算。叶片透光为实时近似。</p>
+<p>东北侧楼排参考<a href="https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9" target="_blank" rel="noopener">Esri World Imagery</a>和高德地图。芦欣家园、森林大第（森林大地）、富力桃园 A、B、C 区和硅谷小区的排号仅表示相对位置，层数与高度为估算。</p>
+<p><a href="https://yllhj.beijing.gov.cn/ggfw/bjsggml/zhgy/cpq/202206/t20220614_2740402.shtml" target="_blank" rel="noopener">贺新公园</a>按边界示意。<a href="https://www.beijing.gov.cn/ywdt/gzdt/202508/t20250821_4179115.html" target="_blank" rel="noopener">东小口站</a>按<a href="https://ggzyfw.beijing.gov.cn/jyxxgcjszbjh/20241121/4738987.html" target="_blank" rel="noopener">高架两层侧式站</a>示意，轨道高程、站房尺度和出入口未经实测。</p>
+<p>中东路南侧为<a href="https://yllhj.beijing.gov.cn/ggfw/bjsggml/zhgy/cpq/202206/t20220614_2740404.shtml" target="_blank" rel="noopener">东小口城市休闲公园</a>北段。水道与工行西侧地块参考<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22" target="_blank" rel="noopener">公示航拍图</a>，转角桥的走向与道路衔接参考卫星影像。入口造型、桥面高度、林带和步道为示意。<a href="https://invest.beijing.gov.cn/tcgz/lqzs/202607/t20260707_4750231.html" target="_blank" rel="noopener">科实园区</a>的厂房分组和高度为估算。</p>
+<p>方位按沙盘北向折算。<a href="https://www.beijing.gov.cn/renwen/rwzyd/qxdw/shaozhcqychy/alpkt/202309/t20230921_3263694.html" target="_blank" rel="noopener">奥林匹克塔</a>主塔 246.8 米，含<a href="https://www.sport.gov.cn/n20001280/n20745751/n20767277/c21398832/content.html" target="_blank" rel="noopener">塔顶五环</a>共 264.8 米。五塔轮廓参照<a href="https://cadg.com.cn/cn/works/668/" target="_blank" rel="noopener">设计院照片</a>。盘古大观主楼采用<a href="https://yuchengdasha.com/" target="_blank" rel="noopener">钰珵大厦外观</a>，按<a href="https://www.pangudg.cn/chuzu.html" target="_blank" rel="noopener">楼宇资料</a>估高约 192 米。副塔高度、连廊、裙楼及颜色按照片近似。仅显示两处远景，未模拟沿途远处建筑、地形与实际能见度，不代表具体楼层一定可见。</p>
+<p>按<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/8876995599141.pdf#page=5">宗地测量图</a>与<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22">航拍及路网</a>对位。地势西高东低。按<a href="https://www.lejucaijing.com/news-7535899466395219452.html" target="_blank" rel="noopener">公开报道</a>估算园区高出路面的高度，西侧约 1.7 米，东侧约 5 米，南侧约 1.8–3.9 米。东门前庭、门厅与入园石坪按街道路面齐平，沿水庭花阶升至园林。坡度和踏步均为模拟。</p>
+<p>龙樾海序参考<a href="https://m.lejucaijing.com/news-7447195509565617374.html?originflag=commonshare" target="_blank" rel="noopener">总平</a>与<a href="https://www.sohu.com/a/987423636_121471483" target="_blank" rel="noopener">分段楼高</a>。<a href="https://k.sina.com.cn/article_1661725184_630bea0000100t810.html" target="_blank" rel="noopener">奥海明月</a>约按每层 2.95 米，南区北排依航拍推定，部分层数估读。<a href="https://www.sohu.com/a/428141254_124689" target="_blank" rel="noopener">奥森 ONE</a>按分栋图每层约 2.9 米，另计屋面。</p>
+<p>龙樾海序参考<a href="https://bucid.com/kfxm/20260714/2501.shtml" target="_blank" rel="noopener">项目外观介绍</a>和<a href="https://newhouse.fang.com/house/2026-06-11/54779361.htm" target="_blank" rel="noopener">阳台效果图</a>，奥海明月参考<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=23" target="_blank" rel="noopener">街景照片</a>。北侧<a href="https://bj.5i5j.com/xq_news/216280.html" target="_blank" rel="noopener">华鸿家园 8 栋板楼</a>依航拍布置，参考<a href="https://m.fang.com/xiaoqu/bj-1010584545.html" target="_blank" rel="noopener">小区实景</a>模拟红砖墙、浅色山墙和双坡屋面。六层檐口约 18.6 米，屋脊估高约 21.6 米。各小区窗格、檐口和屋顶细部为示意，日照按主体轮廓计算。</p>
+<p>操场北侧按<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=39">现状航拍</a>布置工行西三旗园区。<a target="_blank" rel="noopener" href="https://baohuabidding.cn/shbhgjzb/jyxx/018001/018001003/018001003002/20260402/8484369a-daf7-43a0-b8ec-c153d3d2237a.html">招标公告</a>给出现有建筑面积约 5.5 万㎡。<a target="_blank" rel="noopener" href="https://cw2.jangho.com/html/gongchengyeji/guoneigongcheng/2013/0114/364.html">江河幕墙</a>列出工程高度 32 米，暂作主楼最高点。按航拍估算主楼长约 208 米、进深约 28 米，配楼高度为估值。滑杆可调整楼群高度。参照<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=23">现状照片</a>，园区四周按约 2.4 米高的白墙模拟。围墙闭合，步行起点设在墙外。</p>
+<p>隔路预留约 66 米公园。<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202509/3929705275745.pdf#page=5" target="_blank" rel="noopener">0007 教育用地</a>的楼位与高度为假设。0008 含商业、办公和酒店，按<a href="https://www.sohu.com/a/1017941305_120256223" target="_blank" rel="noopener">公示图</a>布置，最高 45 米，主楼、裙房、低翼、连廊分别估高，滑杆按比例调整。仅供视野与光照比较。</p>
+<p>东小口站下方的<a href="https://fgw.beijing.gov.cn/fgwzwgk/ysqzzdgk/202004/t20200417_1813985.htm" target="_blank" rel="noopener">建材城东侧路</a>与建材城东路分开处理。默认展示规划六车道、红线 45 米，<a href="https://www.sohu.com/a/674492419_121123784" target="_blank" rel="noopener">机动车道共 23 米</a>。切换现状时，东侧路与中东路均按设计说明中的双向两车道路面示意。</p>
+<p>中东路参考<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202509/4538735275745.pdf#page=14" target="_blank" rel="noopener">道路设计说明</a>与<a href="https://peking.bjd.com.cn/content/s636df98de4b018021745dadb.html" target="_blank" rel="noopener">规划回复</a>。现状双车道路面宽 12 米，规划六车道红线宽 50 米。两种线位均为近似。北侧架空线按<a href="https://www.sohu.com/a/415122628_120243373" target="_blank" rel="noopener">周边走访</a>示意，塔位、塔高及线缆弧垂为估值。导线仅供看景，不计入楼栋遮挡判定。</p>
+</details></section>
+<button id="sun-toggle" type="button" aria-expanded="false" aria-controls="sun-panel" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/></svg><span>日照模拟</span></button>
+<section id="sun-panel" aria-label="日照模拟" hidden>
+<div class="sun-head"><strong>日照模拟</strong><button type="button" id="sun-close" aria-label="收起日照面板">×</button></div>
+<p class="sun-place">北京昌平 · 东小口镇</p>
+<label class="sun-date">模拟日期<input id="sun-date" type="date" min="2000-01-01" max="2099-12-31"></label>
+<div class="sun-presets" aria-label="节气"><button data-season="0">春分</button><button data-season="1">夏至</button><button data-season="2">秋分</button><button data-season="3">冬至</button></div>
+<label class="sun-clock" for="sun-time"><span>北京时间 <small>UTC+8</small></span><output id="sun-clock"></output></label>
+<input class="sun-range" id="sun-time" type="range" min="0" max="1439" step="1" aria-label="北京时间">
+<div class="sun-numbers"><div><small>太阳方位</small><b id="sun-az"></b></div><div><small>高度角</small><b id="sun-alt"></b></div><div><small>光照</small><b id="sun-state"></b></div></div>
+<div class="sun-events"><span>日出 <b id="sun-rise"></b></span><span>正午 <b id="sun-noon"></b></span><span>日落 <b id="sun-set"></b></span></div>
+<div class="sun-actions"><button id="sun-play">播放一天</button><button id="sun-now">此刻</button><button id="sun-off">恢复默认光照</button></div>
+<div id="sun-hit" hidden><div><strong></strong><button id="follow-sun" type="button" aria-pressed="false">朝向太阳</button></div><p>只检查窗外视点到太阳之间的周边体块。小区内遮挡请看三维阴影。</p></div>
+<details class="sun-note"><summary>日光实验范围</summary><p>全区光照按 2026 年 12 月 20 日 13:15 烘焙。更改时间后自动切回原版。12 号楼西户另有室内光照，东户只更新窗外。仅供视觉比较。</p><p><a href="../index.html">回到同机位对比</a></p></details>
+</section>
+<div id="status" role="status">正在加载三维模型…</div>
+<div id="compass" aria-label="图示北向">北<span>↑</span></div><p id="help">拖动旋转 · 滚轮缩放 · 点楼看景</p>
+</main><script type="module" src="viewer.js?v=2701"></script></body></html>

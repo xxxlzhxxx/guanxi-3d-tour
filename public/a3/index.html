@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>观玺 · A3 约 80㎡</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css?v=3.2">
+<script type="importmap">{"imports":{"three":"../tour/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+<a id="back" href="../tour/?view=floor&building=18&floor=5" title="回到全区楼层看景"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>全区</a>
+<div class="brand"><strong>观玺</strong><span>A3</span><b>约 80㎡</b><em>两卧一书房</em></div>
+<div class="filters"><select id="building" aria-label="楼栋"></select><select id="bay" aria-label="单元和户位"></select><select id="floor" aria-label="楼层"></select></div>
+<button id="info" aria-label="户型依据" title="户型依据">i</button>
+</header>
+<main>
+<canvas id="stage" tabindex="0" aria-label="户型三维视图"></canvas>
+<nav class="mode glass"><button data-mode="walk" aria-pressed="true">室内漫游</button><button data-mode="plan">俯视户型</button><button data-mode="place">家具试摆</button></nav>
+<div class="tools glass"><button id="shade" title="切换间接光照"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg><span>间接光</span></button><button id="period" title="切换白天与夜晚">日景</button><button id="exterior" title="切换全区园景和简化窗景">加载园景</button><button id="switches"><svg viewBox="0 0 24 24"><path d="M5 21V3h14v18zM12 3v18M9 11v2m6-2v2"/></svg>门柜</button></div>
+<div id="source"></div>
+<div id="legend" hidden><label><input type="checkbox" id="overlay" checked>图纸标注</label><span>半计面积</span><span>不计面积</span></div>
+<aside id="drawer" class="glass" hidden><div class="bar"><b>移门与衣柜</b><button data-close>×</button></div><div id="doors"></div></aside>
+<aside id="placer" hidden class="glass"><div class="bar"><b>家具试摆</b><button data-close>×</button></div><p>选择家具后在图上拖动。摆放位置保存在本机当前户位。</p><select id="item" aria-label="选择家具"></select><div class="pair"><button id="rotate">旋转 90°</button><button id="reset">还原全部</button></div></aside>
+<aside id="facts" hidden class="glass"><div class="bar"><b>户型依据</b><button data-close>×</button></div>
+<p>外框尺寸参考 18 号楼 4 单元 501 室图纸。总进深 12.90 米，北面宽 5.10 米，南面宽 7.00 米。</p>
+<p>客厅和卧室都通铺到外窗。红蓝虚线表示图纸上的计量范围，室内沿线没有隔断。只有花池伸出外墙的部分是露天阳台。南侧进深暂按 0.70 米，北侧约 1 米，均未实测。</p>
+<p>室内按样板间录像布置。入户转角是双排厨房，通往北花池。餐桌短边靠展示墙，对面是书房。书房侧窗用透光帘示意。</p>
+<p>录像与图纸左右相反。选西户看录像方向，选东户看图纸方向。沿用沙盘的 80㎡ 楼栋与分户数据，东西户按入户侧镜像。其他户位共用 A3 参考布局，首层按沙盘不设外挑，边户等细节以实际交付为准。</p>
+<p>室内净高暂按 2.70 米。家具和装修参考样板间录像，未逐套测量。点击「加载园景」可切换到全区模型。周边沿用沙盘体块与高度设置。室内日夜为固定效果，按日期模拟遮挡请回「全区」选择楼层与日照。</p>
+<a href="../tour/?view=home&building=12&floor=8">查看 118㎡ D1 样板间 ↗</a>
+<a class="diagnose" href="./?bench=1">测试本机漫游帧率 · 约 25 秒</a></aside>
+<div id="map" class="glass"><div><b id="roomname">客厅</b><small>↑ 北</small></div><svg id="mini" viewBox="-.35 -1.24 7.7 15.14" aria-label="点击平面图切换房间"></svg></div>
+<div id="planlabels"></div><div id="notice" role="status" hidden></div>
+<div id="dock"><div id="guide">拖动环视　·　W A S D 或方向键行走　·　点房间切换</div><div id="rooms" class="glass"></div></div>
+<div id="stick"><i></i></div>
+<div id="loading"><strong>观玺　A3</strong><span>正在准备 80㎡ 样板间…</span></div>
+</main>
+<script type="module" src="./tour.js?v=2701"></script></body></html>

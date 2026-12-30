@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>观玺 · 全区光影对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#25382f;background:#f6f5f0;font:14px "PingFang SC","Microsoft YaHei",sans-serif;--green:#23463b;--sub:#71776f;--line:#d9dcd2}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+header,footer,.row,nav,.intro,button,a{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:0 clamp(16px,3.2vw,62px);gap:18px}
+header{height:80px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-family:"Songti SC",serif;letter-spacing:.08em;font-size:23px}
+.intro{gap:18px}
+.intro small{border-left:1px solid #c6cbbe;padding-left:18px;line-height:1.65;letter-spacing:.04em;color:var(--sub)}
+button,a{border:none;cursor:pointer;font:inherit;white-space:nowrap;gap:10px;text-decoration:none;color:inherit;background:none;border-radius:6px;justify-content:center}
+button{padding:9px 15px}
+button:hover{background:#e9eae2}button[aria-pressed=true],a{background:var(--green);color:white}a{padding:12px 18px}a:hover{background:#375f52}
+a svg{width:16px;height:16px}
+nav{gap:3px}
+main{width:min(calc(100% - 54px),calc((100dvh - 234px)*1.63934),1550px);min-width:min(760px,calc(100% - 54px));margin:auto; padding:21px 0 19px}
+.row{justify-content:space-between;margin:0 0 14px;gap:12px}
+.row nav{background:#ebece5;border:1px solid #d9dcd2;border-radius:8px;padding:3px;font-size:13px}
+.row button{padding:7px 14px}
+.row button[aria-pressed=true]{background:white;color:#263c34;box-shadow:0 1px 4px #25382f20;font-weight:600}
+.row span{font-size:12px;color:#61695e}
+figure{--pos:41%;position:relative;margin:0;background:#dcd9cf;border-radius:10px;overflow:hidden;aspect-ratio:1300/793;isolation:isolate;box-shadow:0 6px 25px #2c352a12;user-select:none}
+figure img,figure input{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+figure input{margin:0;opacity:0;pointer-events:auto;cursor:ew-resize;touch-action:pan-y}
+#right{clip-path:inset(0 0 0 var(--pos))}
+figure:focus-within{outline:2px solid #638576;outline-offset:3px}
+.tag{position:absolute;top:18px;left:19px;background:#182520c9;color:white;line-height:1.5;font-size:12px;padding:6px 12px;border-radius:5px;backdrop-filter:blur(7px);pointer-events:none}
+#rt{left:auto;right:19px}
+i{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;transform:translateX(-50%);background:#fff;box-shadow:0 0 4px #0003;pointer-events:none}
+i svg{position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);border-radius:100%;background:#fff;width:42px;padding:7px;box-shadow:0 2px 12px #0003}
+footer{border-top:1px solid var(--line);min-height:54px;font-size:12px;line-height:1.75;color:#696d63;flex-wrap:wrap;padding-block:11px}
+b{font-weight:600;color:var(--green)}
+@media(max-width:960px){header{flex-wrap:wrap;height:auto;padding-block:12px;gap:9px}header nav{order:3;width:100%;justify-content:center}header nav button{flex:1}main{width:calc(100% - 26px);min-width:0}.row{flex-wrap:wrap}.row nav{max-width:100%;overflow-x:auto}.intro{gap:9px}.intro small{padding-left:9px;font-size:10px}h1{font-size:17px}a{font-size:12px;padding:10px}.tag{top:10px;left:10px;padding:5px 7px;font-size:10px}#rt{right:10px}.row button{padding:7px 9px}i svg{width:33px}footer{gap:5px}}
+@media(max-width:510px){header nav button{padding:8px 6px}.row nav{width:100%;justify-content:space-between}.row nav button{font-size:12px;flex:1;padding:9px 5px}main{margin:1.4vh auto}footer{margin-top:0}.intro small{border:none}.intro{flex-direction:column;align-items:flex-start;gap:4px}.intro br{display:block}.intro small{padding:0}}
+#rooms button{padding-inline:13px}
+#rooms{font-size:14px}
+#mobile-tip{display:none}
+#hint{font-size:13px;color:#61695e;margin:0 0 14px}
+#hint strong{color:#25473b;margin-right:14px;letter-spacing:.04em}
+#note{font-variant-numeric:tabular-nums}
+#note b{margin-right:12px}
+#walk:focus-visible,button:focus-visible{outline:2px solid #638576;outline-offset:3px}
+main{width:min(calc(100% - 50px),calc((100dvh - 244px)*1.63934),1660px);padding:14px 0 18px}
+@media(max-width:1080px){#rooms button{font-size:13px;padding-inline:8px}.intro{gap:10px}.intro small{padding-left:11px}}
+@media(max-width:960px){main{width:calc(100% - 30px)}#rooms{display:grid;grid-template-columns:repeat(6,1fr)}footer{justify-content:center}}
+@media(max-width:650px){#mobile-tip{display:block;font-size:12px;margin:12px 0 0;text-align:center;color:#61695e}#rooms{grid-template-columns:repeat(3,1fr)}.row span{display:none}#mode{flex:1}#mode button{flex:1}#hint{font-size:12px;line-height:1.8;margin-bottom:10px}#hint strong{display:block}.tag{font-size:10px}footer{align-items:flex-start;flex-direction:column;gap:8px}#note b{display:block}main{margin:8px auto}header{gap:12px}#walk{font-size:12px;padding:10px 12px}}
+.links{display:flex;gap:8px}.links a:first-child{color:#23463b;background:#e1e9de}
+@media(max-width:1210px){.intro small{display:none}.links a{font-size:12px;padding:10px}}
+@media(max-width:1030px){header{height:auto;flex-wrap:wrap;padding-block:10px;gap:4px}.links{order:1}#rooms{order:2;width:100%;justify-content:center}}
+@media(max-width:550px){h1{font-size:15px}.links a,#walk{padding:8px 6px;font-size:11px}.links svg{display:none}}</style>
+<header>
+<div class="intro"><h1>观玺 · 全区光影</h1><small>21 栋住宅与园林 <br>2026.12.20　13:15</small></div>
+<nav id="rooms" aria-label="对比机位">
+<button data-v="overview">全区鸟瞰</button><button data-v="crown20">住宅立面</button><button data-v="jadeEast26">东主门</button>
+<button data-v="greenLane">林荫步道</button><button data-v="courtDiagonal">下沉水庭</button><button data-v="entryWalk">单元入口</button>
+</nav>
+<div class="links"><a href="./tour/?view=district">周边沙盘</a><a href="./a3/">80㎡ 样板间</a><a id="walk" target="_blank" rel="noopener">进入三维漫游<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 16 16 4M4 4h12v12"/></svg></a></div>
+</header>
+<main>
+<div class="row">
+<nav id="mode" aria-label="显示方式"><button data-pos="46">左右对照</button><button data-pos="100">A　原版</button><button data-pos="0">B　C++ 光照</button></nav>
+<span>拖动分界线对比，同机位按 G 切换整幅</span>
+</div>
+<p id="hint" aria-live="polite"></p>
+<figure>
+<img id="left" alt="原版日照" draggable="false"><img id="right" alt="全区 C++ 光照" draggable="false">
+<div class="tag" id="lt">A　原版</div><div class="tag" id="rt">B　C++ 光照</div>
+<i><svg viewBox="0 0 32 32" fill="none" stroke="#24473e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 10-6 6 6 6M21 10l6 6-6 6"/></svg></i>
+<input aria-label="原版画面占比" type="range" min="0" max="100" step=".1" value="46">
+</figure>
+<p id="mobile-tip">左右拖动分界线，或点上方按钮看完整画面。</p>
+</main>
+<footer><span id="note"></span><span>Chrome · Apple M5 Pro　/　1300 × 793　/　冬日固定光照</span></footer>
+<script>
+const $=s=>document.querySelector(s),handle=$('input');
+const hints={
+ overview:['全区鸟瞰','看前后排楼栋之间的投影，再切到林荫步道看树下明暗。'],
+ crown20:['20 号楼 · 南立面','沿着阳台、凹窗和屋檐看阴影的边界。'],
+ jadeEast26:['东主门 · 门庭','比较门廊石柱与檐下的色温，喷泉水面保留动态反射。'],
+ greenLane:['9 号楼 · 林荫步道','留意树丛下方的地面、花坛边缘和背光墙面的明暗变化。'],
+ courtDiagonal:['下沉水庭 · 亭与廊桥','看亭柱、湖石与石板连接处，水波会随时间变化。'],
+ entryWalk:['12 号楼 · 单元入口','看门廊进深、灯带下的石材和灌木投在铺装上的暗部。']
+};
+const stats={"overview": [37.8, 38.1], "greenLane": [50.2, 49.6], "entryWalk": [81.7, 79.4]};
+function draw(key){
+  if(!Object.hasOwn(hints,key))key='overview';
+  const [name,hint]=hints[key];
+  for(const b of document.querySelectorAll('#rooms button'))b.setAttribute('aria-pressed',b.dataset.v===key);
+  $('#hint').innerHTML='<strong>'+name+'</strong>'+hint;
+  $('#left').src='frames/'+key+'-a.jpg';
+  $('#right').src='frames/'+key+'-b.jpg';
+  $('#walk').href=(location.protocol==='file:'?'http://127.0.0.1:8984/':'./')+'tour/index.html?view='+key+'&sun=1&date=2026-12-20&time=13:15&gi=1';
+  $('#note').innerHTML=stats[key]?'<b>A　'+stats[key][0].toFixed(1)+'　/　B　'+stats[key][1].toFixed(1)+' 帧/秒</b>按相同路线转动视角，每版采样 180 帧。':'两张图取自同一相机位置，可进入三维漫游自由查看。';
+}
+function set(){
+  const v=+handle.value;
+  $('figure').style.setProperty('--pos',v+'%');
+  $('#lt').hidden=v<18;$('#rt').hidden=v>72;$('i').hidden=v===0||v===100;
+  for(const b of document.querySelectorAll('#mode button'))b.setAttribute('aria-pressed',+b.dataset.pos===(v===0||v===100?v:46));
+}
+$('#rooms').onclick=e=>{if(e.target.dataset.v){location.hash=e.target.dataset.v;draw(e.target.dataset.v);}};
+window.onhashchange=()=>draw(location.hash.slice(1));
+$('#mode').onclick=e=>{if(e.target.dataset.pos){handle.value=e.target.dataset.pos;set();}};
+handle.oninput=set;
+window.onkeydown=e=>{if(!e.repeat&&e.code==='KeyG'&&!e.metaKey&&!e.ctrlKey){handle.value=+handle.value<50?100:0;set();}};
+draw(location.hash.slice(1));set();
+</script>
+</html>

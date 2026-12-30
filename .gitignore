@@ -1,0 +1,35 @@
+# Only the local viewer and its regression tests belong in this repository.
+/*
+!/.gitignore
+!/README.md
+!/打开观玺周边沙盘.command
+!/打开观玺80㎡.command
+!/public/
+!/tests/
+/tests/*
+!/tests/*.mjs
+
+# Local settings, source captures, archives and temporary output
+.*
+!/.gitignore
+*.env*
+*.pem
+*.p12
+*.pfx
+*.keystore
+*.key
+*credentials*
+*secret*
+*.log
+*.tmp
+*.bak
+*.zip
+*.har
+*.map
+*.blend*
+*.heic
+*.mov
+*.mp4
+*.psd
+node_modules/
+__pycache__/

@@ -1,0 +1,52 @@
+#district-toggle,#district-panel,#district-picked{position:absolute;z-index:4;border:1px solid #cfc7b6;border-radius:7px;background:#fbf9f2f7;color:#35473c;box-shadow:0 4px 19px #29382d19}
+#district-toggle{top:16px;right:158px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:550;padding:8px 13px}
+#district-toggle svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linejoin:round}
+#district-toggle[aria-expanded=true],#district-go{color:white;background:#344b3d}
+#district-panel{top:59px;right:18px;width:min(292px,calc(100% - 16px));padding:15px 16px;font-size:12px;max-height:calc(100% - 78px);overflow:auto;overscroll-behavior:contain}
+#district-panel :is(.sun-head,.district-row,label),#sun-hit>div{display:flex;justify-content:space-between;align-items:center;gap:7px}
+.district-row{margin-top:10px}
+#district-panel .district-row button,#follow-sun{border:1px solid var(--line);padding:6px 9px;font-size:12px;border-radius:5px}
+#district-panel .district-row button{flex:1}
+#district-go:hover{background:#46604d}
+.block-line{border-bottom:1px solid #dedbce;padding-block:10px}
+.block-line label{cursor:pointer}
+.block-line span{font-size:13px;font-weight:560;flex:1}
+.block-line input{margin:0;accent-color:#395646;cursor:pointer}
+.block-line input[type=checkbox]{width:15px;height:15px}
+.block-line small{font-size:11px;color:#6b746a}
+.block-line label+label{margin-top:6px;padding-left:21px}
+.block-line input[type=range]{flex:1;min-width:0}
+.block-line output{min-width:35px;text-align:right;font-variant-numeric:tabular-nums}
+#district-panel p,#sun-hit p,#district-panel details{margin-top:10px;font-size:11px;line-height:1.65;color:#666c60}
+#district-panel details a{color:#365846;text-underline-offset:2px}
+#district-panel summary{cursor:pointer}
+#district-pins{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#district-pins :is(span,button){position:absolute;top:0;left:0;background:#fdfbf3f0;border:1px solid #ffffff9e;color:#374439;box-shadow:0 2px 10px #0a241d26;border-radius:5px;padding:4px 9px;font-size:12px;letter-spacing:.035em;white-space:nowrap}
+#district-pins :is(span,button)::after{content:"";position:absolute;border:5px solid transparent;border-top-color:#fcfcf4;left:calc(50% - 5px);bottom:-10px}
+#district-pins .site{background:#224f42;color:#fff;font-weight:600;font-size:15px;padding:5px 15px}
+#district-pins .site::after{border-top-color:#224f42}
+#district-pins :is(.mall,.school){color:#80522a;background:#fff3de}
+#district-picked{bottom:14px;right:68px;padding:8px 12px;font-size:12px;pointer-events:none}
+#sun-hit,#district-hit{margin-top:10px;border-radius:5px;background:#e4ecde;padding:9px 10px;font-size:11px}
+#sun-hit.blocked{background:#f5e7cd}
+#sun-hit p{margin-top:4px}
+#sun-hit strong{font-weight:550}
+#follow-sun{padding:4px 6px;background:#fffdf6;flex-shrink:0;font-size:11px}
+#follow-sun[aria-pressed=true]{background:var(--green)}
+@media(min-width:721px){#floor-tools,#walk-tools{max-width:calc(100% - 272px)}}
+@media(max-width:720px){
+ #district-toggle{top:auto;bottom:52px;right:136px;padding:8px 10px}
+ #district-panel{top:auto;right:8px;bottom:95px;max-height:calc(100% - 105px)}
+ #stage[data-mode=home] #district-toggle{bottom:66px}
+ #district-picked{bottom:100px;right:8px}
+ #district-pins :is(span,button){font-size:10px;padding:3px 5px}
+ #stage[data-mode=district] #help{font-size:10px;padding:4px 6px}
+}
+#district-pins button{pointer-events:auto;cursor:pointer;font-weight:500;min-height:0}
+#district-pins button:is(:hover,:focus-visible){background:#244c40;color:#fff;outline:2px solid #fff}
+#district-pins button:is(:hover,:focus-visible)::after{border-top-color:#244c40}
+#district-pins .icbc{color:#21575c;background:#eaf6f4}
+#street-grade{display:grid;align-content:space-between;align-self:stretch;gap:4px;color:#626b60;font-size:11px;line-height:1.4;border-left:1px solid var(--line);padding-left:14px}
+#street-grade output{display:block;color:var(--green);font-size:16px;font-weight:550;line-height:34px;font-variant-numeric:tabular-nums}
+@media(max-width:1050px){#walk-tools{flex-wrap:wrap}}
+@media(max-width:720px){#street-grade{flex-basis:100%;display:flex;align-items:center;gap:9px;border:none;padding:0}#street-grade output{font-size:13px;line-height:1.5}}
