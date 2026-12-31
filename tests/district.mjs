@@ -162,6 +162,7 @@ for(const [key,code] of Object.entries(districts)){
  for(const [i,b] of m.userData.rows.entries()){
    assert.equal(types.getX(i),key==='taoyuan'&&b.id.startsWith('幼儿园')?7:key==='taoyuan'&&b.id.startsWith('A')?8:key==='taoyuan'&&b.id.startsWith('C')?4:code)
    assert.equal(types.getZ(i),b.f-(key==='forest'?1:0))
+   if(key==='one')assert.equal(types.getY(i),Math.max(2,Math.round(Math.max(b.w,b.d)/8.35)))
    if(key==='forest')assert.ok(Math.abs(b.h+b.rise-18.44)<1e-8)
  }
  assert.ok(m.children.some(c=>c.userData.lod))
@@ -498,6 +499,10 @@ const {streets}=await import('../public/district/streets.mjs')
     const w=Math.hypot(r-x,b-z)
     lanes.push({x:(x+r)/2,z:(z+b)/2,c:(r-x)/w,s:(z-b)/w,w,d:7.4})
  }
+ const moonGates=gates.filter(g=>g.area==='moon'&&g.kind==='main')
+ assert.deepEqual(moonGates.map(g=>[g.x,g.z]),[[422,-163],[302,101]])
+ for(const g of moonGates)for(let offset=-14;offset<=10;offset++)
+    assert.ok(grid.place(g.x,-g.z-offset),'奥海明月南门通道 '+g.z+' '+offset)
  const entrance=gates.find(b=>b.area==='silicon'&&b.kind==='main')
  assert.equal(entrance.x,-165.674)
  for(let z=-416;z>=-463;z--)assert.ok(grid.place(entrance.x,-z),'硅谷南门轴线')

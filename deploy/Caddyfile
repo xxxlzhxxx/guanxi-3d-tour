@@ -1,0 +1,22 @@
+{
+	admin off
+	auto_https off
+}
+http://:18953 {
+	bind 127.0.0.1
+	root * /opt/guanxi-3d-tour/current/public
+	header {
+		X-Content-Type-Options nosniff
+		X-Robots-Tag "noindex, nofollow"
+		Referrer-Policy no-referrer
+	}
+	@changing not path /tour/assets/*.bin
+	header @changing Cache-Control "no-cache"
+	@modules path *.mjs *.js
+	header @modules Content-Type "text/javascript; charset=utf-8"
+	@chunks path /tour/assets/*.bin
+	header @chunks Cache-Control "public, max-age=31536000, immutable"
+	@source path *.js *.mjs *.html *.css *.json *.svg
+	encode @source gzip
+	file_server
+}

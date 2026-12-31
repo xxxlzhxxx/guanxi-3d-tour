@@ -3,16 +3,16 @@ import {areas,blocks} from './blocks.mjs?v=2701'
 import {ridgeRoofs,transmission,towerX,lineZ} from './structures.js?v=16'
 import {planeAvenue} from './plane-trees.js?v=2'
 import {ground,facets,eastOffset} from './grade.mjs'
-import {boundaries} from './boundaries.js?v=2403'
+import {boundaries} from './boundaries.js?v=2801'
 import {perimeter} from './perimeter.mjs?v=11'
-import {rim,stops,eastWalk,outside} from './navigation.mjs?v=2403'
+import {rim,stops,eastWalk,outside} from './navigation.mjs?v=2801'
 
 import {parkPlan,plantPark} from './park.mjs?v=4'
 import {footbridges,workshopRoofs,water,groveShade} from './edge.js?v=4'
 import {streets,markSection,corners} from './streets.mjs?v=4'
 import {westGround,plantWest,westDrives} from './xisanqi.mjs?v=2403'
 import {westDetails} from './west-details.js?v=2403'
-import {urbanDetails} from './quarter.js?v=2701'
+import {urbanDetails} from './quarter.js?v=2801'
 import {eastLandscape,plantEast} from './north.mjs?v=2701'
 import {skyline,distantLawn,lawnStart} from './skyline.js?v=6'
 import {residenceMaterial,addRelief} from './facades.js?v=12'
@@ -264,8 +264,11 @@ function landscape(root,rows,treeModel,streetTrees,fences){
    [-367,23,-175,23,5],[-364,67,-173,67,4],[-269,-42,-269,109,4],
    [202,-353,464,-353,4],[202,-324,464,-324,4],[217,-378,217,-254,4],
    [278,-381,278,-250,3.8],[362,-381,362,-302,4],[452,-381,452,-320,4],
-   [217,-294,298,-294,3],[202,-264,459,-264,4],[290,-324,290,-196,4],[339,-262,339,-146,4],[216,-196,280,-196,4],
-   [293,-132,293,110,4],[201,30,473,30,3.6],[201,-60,378,-60,3],
+   [217,-294,298,-294,3],[202,-264,459,-264,4],[290,-324,290,-196,4],[339,-262,339,-196,4],[339,-196,422,-196,4],[422,-196,422,-148,5.6],[422,-196,422,-282,3],[422,-282,465,-282,3],[216,-196,280,-196,4],
+   [302,-143,302,-42,4],[302,-42,272,-42,4],[272,-42,272,30,4],
+   [302,-42,332,-42,4],[332,-42,332,30,4],
+   [302,30,302,42,4],[302,64,302,115,5.6],
+   [276,42,328,42,4],[276,64,328,64,4],[276,42,276,64,4],[328,42,328,64,4],[201,30,473,30,3.6],[201,-60,378,-60,3],
    [202,290,474,290,4],[282,238,282,492,4],[402,132,402,490,4],[202,400,474,400,4],
    [-159,245,10,245,4],[-159,281,10,281,3],[-158,320,20,320,4],
    [20,207,20,490,7],[142,207,142,490,7],[20,461,142,461,6],

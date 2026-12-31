@@ -5,7 +5,7 @@ import {trimDistance} from './facades.js?v=12'
 
 const ONE=1,LUXIN=2,B=3,C=4,SILICON=5,FOREST=6,NURSERY=7,A=8
 const finish={
- [ONE]:     [0xede6d8,0x817d76,0x929395,0xd4c9b7],
+ [ONE]:     [0xded5c5,0x645f5c,0x838183,0xbeb2a1],
  [LUXIN]:   [0xf6e6cc,0x785542,0x918378,0xc69a65],
  [A]:       [0xe7dfcf,0x635e56,0x777d79,0xb0997c],
  [B]:       [0xeee4d3,0x50463e,0x727673,0xaa886b],
@@ -37,7 +37,6 @@ const paint=`
    float n=fract(52.982*fract(dot(vec3(ix,level,seed),vec3(.06711,.005837,.1593))));
    float center=abs(x-.5);
    float edge=min(grid.x,span-grid.x);
-   float pair=abs(mod(grid.x,2.)-1.);
    float topBand=step(floors-3.01,grid.y);
    float atBase=1.-step(lux?2.:1.,grid.y);
    vec3 cream=vec3(.759,.678,.555),white=vec3(.858,.827,.77);
@@ -45,11 +44,8 @@ const paint=`
    vec3 body,back;
    float width=.307,bottom=.27,head=.88;
    if(one){
-     // Split the paired openings with a solid return. The small lights
-     // alternate with living-room windows on a four-bay module.
-     float living=step(1.,mod(ix,4.))*(1.-step(3.,mod(ix,4.)));
-     body=vec3(.714,.664,.573);back=vec3(.184,.174,.16);
-     width=mix(.223,.29,living);bottom=mix(.309,.248,living);head=.843;
+     body=mix(vec3(.548,.501,.431),vec3(.666,.618,.533),seed);
+     back=vec3(.143,.128,.118);
    }else if(lux){
      body=mix(vec3(.586,.347,.162),vec3(.685,.433,.215),seed);
      body=mix(body,cream,topBand);
@@ -90,8 +86,9 @@ const paint=`
    if(gable){
      // End walls retain mostly solid masonry, a stair window and floor bands.
      if(one){
-       col*=1.-fine*.22*max(trimLine(center,.011,aa.x),trimLine(y-.5,.009,aa.y));
-       col=mix(col,back,trimLine(grid.x-span*.24,.24,aa.x));
+       col*=1.-fine*.13*max(trimLine(center,.007,aa.x),trimLine(y-.5,.006,aa.y));
+       col=mix(col,cream,trimLine(edge-.14,.13,aa.x));
+       col=mix(col,body*.68,trimLine(grid.x-span*.37,.23,aa.x));
      }
      if(c||a){
        col=mix(col,back,.86*trimLine(edge-.65,.49,aa.x));
@@ -104,12 +101,52 @@ const paint=`
      }
      if(old)col=mix(col,white,trimLine(y-.48,.17,aa.y));
      if(!wood)col=mix(col,back,.68*atBase);
-     float stripe=abs(grid.x-span*(one?.24:.5));
-     float slot=trimLine(stripe,one?.135:.155,aa.x)*trimLine(y-.53,.245,aa.y);
+     float stripe=abs(grid.x-span*(one?.37:.5));
+     float slot=trimLine(stripe,one?.156:.155,aa.x)*trimLine(y-.53,.245,aa.y);
      col=mix(col,dark,slot);
      float stair=trimLine(stripe,.109,aa.x)*trimLine(y-.54,.199,aa.y);
      stair*=1.-.8*trimLine(stripe,.012,aa.x);
      return ambient*mix(col,vec3(.162,.219,.248),stair);
+   }
+   if(one){
+     // One bay in the survey photo is a complete group: two small lights,
+     // a wider central light, and twin full-height louvres between them.
+     // Coordinates are measured from the centre, mirrored about the jamb.
+     float rear=step(.5,-homeNormal.y-homeNormal.x);
+     float sideLight=step(.245,center);
+     float u=abs(center-.364*sideLight);
+     float halfPane=mix(.108,.074,sideLight)-.009*rear;
+     float sillY=.223+.061*rear;
+     float sy=(sillY+.793)*.5,dy=sy-sillY;
+     float jamb=trimLine(center-.498,.031,aa.x);
+     float headShadow=trimLine(y-.938,.079,aa.y);
+     float lintel=trimLine(y-.122,.057,aa.y);
+     col=mix(body,back,.38*atBase);
+     col=mix(col,vec3(.092,.082,.071),headShadow*.94);
+     col=mix(col,body*1.14,lintel);
+     col*=1.-.15*trimLine(y-.061,.014,aa.y);
+     col=mix(col,cream,jamb);
+     float slot=trimLine(center-.198,.056,aa.x)*trimLine(y-.507,.285,aa.y);
+     float slats=.5+.5*cos(75.398*y);
+     vec3 metal=mix(vec3(.075,.073,.069),vec3(.467,.45,.398),mix(.29,slats*slats,fine));
+     col=mix(col,metal,slot);
+     float reveal=trimLine(u,halfPane+.017,aa.x)*trimLine(y-sy,dy+.033,aa.y);
+     float panel=trimLine(u,halfPane,aa.x)*trimLine(y-sy,dy,aa.y);
+     col=mix(col,vec3(.044,.048,.05),reveal);
+     vec3 eye=normalize(cameraPosition-homePosition);
+     float sky=smoothstep(-.39,.32,-eye.y);
+     vec3 glass=mix(vec3(.057,.081,.099),vec3(.22,.277,.342),sky);
+     glass*=.88+.42*(n-.5)+.20*(y-.48);
+     glass=mix(glass,vec3(.337,.32,.283),step(.76,n)*.55);
+     glass*=1.-.51*smoothstep(.663,.79,y)-.27*smoothstep(halfPane-.023,halfPane,u);
+     float bars=trimLine(u-(1.-sideLight)*.038,.005,aa.x);
+     float rail=trimLine(y-.421,.012,aa.y);
+     glass=mix(glass,vec3(.317,.321,.307),max(rail,bars)*fine);
+     col=mix(col,glass,panel);
+     col*=.8+.2*smoothstep(.02,.13,.5-center);
+     // Filter only when a floor becomes sub-pixel. Preserve solid piers.
+     vec3 distant=mix(body,vec3(.132,.147,.169),.49-.36*jamb);
+     return ambient*mix(col,distant,smoothstep(.09,.42,footprint));
    }
    if(a){
      float core=1.-step(1.,mod(ix+1.,4.));
@@ -138,14 +175,6 @@ const paint=`
      col=old?mix(white,back,.42*atBase):(wood||c||lux)?body:back;
      col=mix(col,sill,trimLine(y-bottom+.033,.034,aa.y));
      col*=1.-.32*trimLine(y-.956,.032,aa.y);
-   }else if(one){
-     // A short louvre sits below the sill, leaving a continuous stone pier.
-     center=abs(x-.5+(mod(ix,2.)<.5?.037:-.037));
-     float reveal=trimLine(center,width+.055,aa.x)*trimLine(y-(head+bottom)*.5,(head-bottom)*.5+.039,aa.y);
-     col=mix(col,back,reveal*.72);
-     float vent=trimLine(pair-.191,.111,aa.x)*trimLine(y-.157,.053,aa.y);
-     col=mix(col,vec3(.322,.31,.29)*(.91+.18*fine*cos(176.*y)),vent);
-     col=mix(col,white,trimLine(y-.939,.037,aa.y));
    }else if(lux){
      float recess=1.-step(1.,mod(ix+1.,4.));
      col=mix(col,back,recess);
@@ -178,7 +207,7 @@ const paint=`
    float sky=smoothstep(-.42,.34,-eye.y);
    float glancing=1.-smoothstep(.12,.78,abs(dot(eye.xz,homeNormal)));
    vec3 glass=mix(vec3(.052,.079,.098),vec3(.174,.254,.308),sky);
-   glass*=((one?.63:(a||b||c)?1.04:.8)+.42*(n-.5)*fine+.28*glancing)*(.86+.2*y);
+   glass*=(((a||b||c)?1.04:.8)+.42*(n-.5)*fine+.28*glancing)*(.86+.2*y);
    // Part-drawn curtains and the recess beneath each head.
    float fold=step(.735,n)*smoothstep(.51,.56,x+(n-.735)*1.4);
    float blind=step(.92,n)*step(.51,y);
@@ -186,27 +215,27 @@ const paint=`
    glass*=1.-.47*smoothstep(head-.16,head,y)-.18*smoothstep(width-.09,width,center);
    col*=1.-.23*(1.-smoothstep(.0,.085,abs(y-bottom+.051)))*trimLine(center,width+.05,aa.x);
    float piers=trimLine(center-width*(bay?.50:.39),.014,aa.x);
-   if(bay||one)piers=max(piers,trimLine(center,.012,aa.x));
+   if(bay)piers=max(piers,trimLine(center,.012,aa.x));
    float bars=max(piers,trimLine(y-(bay?.383:.686),.013,aa.y));
    glass=mix(glass,frame,bars*mix(.26,1.,fine));
    col=mix(mix(col,frame,border),glass,pane);
    if(!bay){
      float lip=trimLine(center,width+.04,aa.x)*trimLine(y-bottom-.002,.019,aa.y);
-     col=mix(col,one?back:sill,lip);
+     col=mix(col,sill,lip);
      if(old||c){
         float ac=trimLine(x-.79,.118,aa.x)*trimLine(y-.141,.083,aa.y);
         col=mix(col,mix(vec3(.37),white,.55+.24*fine*cos(x*120.)),ac*step(.36,n));
      }
    }
    // When individual storeys shrink below a pixel, retain the main colour.
-   vec3 mean=mix(body,vec3(.13,.171,.207),one?.307:bay?(c?.51:.63):.334);
-   float contact=bay?.97:one?.86+.14*smoothstep(.0,.17,pair):.95;
+   vec3 mean=mix(body,vec3(.13,.171,.207),bay?(c?.51:.63):.334);
+   float contact=bay?.97:.95;
    return ambient*contact*mix(col,mean,smoothstep(.068,.34,footprint));
  }
 `
 function cladding(){
  const mat=new T.MeshLambertMaterial()
- mat.customProgramCacheKey=()=>'neighborhoods-27'
+ mat.customProgramCacheKey=()=>'neighborhoods-28'
  mat.onBeforeCompile=s=>{
    s.vertexShader=varying+'attribute vec4 homeType;\n'+s.vertexShader.replace('#include <begin_vertex>',`
      #include <begin_vertex>
@@ -309,7 +338,7 @@ export function addHousing(parent,key,rows){
     const w=Math.max(b.w,b.d),d=Math.min(b.w,b.d)
     const {base,top}=b,H=top-base,mid=(base+top)/2
     const seed=((index*31+13)%83)/83,f=b.f-(style===FOREST?1:0),step=H/f
-    const count=style===B?4*Math.max(2,Math.round(w/14)):2*Math.max(2,Math.round(w/(style===ONE?7.55:6.95)))
+    const count=style===ONE?Math.max(2,Math.round(w/8.35)):style===B?4*Math.max(2,Math.round(w/14)):2*Math.max(2,Math.round(w/6.95))
     const unit=w/count
     const type=[style,count,f,seed]
     styles.push(...type)
@@ -421,25 +450,28 @@ export function addHousing(parent,key,rows){
        face(0,base+1.24,.405,.085,2.48,.087,trim,close)
        }
        if(one){
-          for(let i=0;i<=count;i+=2){
-             const x=unit*(i-count/2)
-             face(x,mid,.144,.398,H,.525,trim)
-             face(x,mid,.436,.164,H,.091,0xf3e9d6)
+          for(let i=0;i<=count;i++){
+             const x=unit*(i-count/2),end=i===0||i===count
+             const depth=end?.54:i%2===0?.41:.31
+             face(x,mid,depth/2-.03,end?.54:.38,H,depth+.06,trim)
+             if(!end)face(x,mid,depth+.021,.047,H,.062,shadow,close)
           }
-          for(let j=1;j<=f;j++){
-             face(0,base+j*step-.044,.155,w+.16,.318,.55,trim)
-             face(0,base+j*step-.261,.133,w+.05,.091,.334,shadow,close)
+          // Raised stone sills and dark reveals. Give the piers a little more
+          // depth so that only the sills break at each floor.
+          for(let j=0;j<f;j++){
+             face(0,base+(j+.12)*step,.064,w-.21,.234,.39,trim)
+             face(0,base+(j+.057)*step,.053,w-.28,.051,.308,shadow,close)
           }
        }
-       if((terra||one||lux)&&tall){
-          const lift=terra?2.58:one?1.91:1.28
+       if((terra||lux)&&tall){
+          const lift=terra?2.58:1.28
           for(let j=0;j<units;j++){
              const x=w*((j+.5)/units-.5),span=Math.min(13,w/units*.62)
              const tint=trim
              face(x,top+lift,-.78,span+.6,.48,.69,tint)
              for(const s of [-1,1])face(x+s*span/2,top+lift/2,-.78,.55,lift,.62,tint)
              if(lux)face(x,top+lift/2,-.85,span,lift-.26,.46,wall)
-             if(one||terra)for(let p=-2;p<=2;p++)face(x+p*span/6,top+lift/2,-.78,.16,lift,.27,tint,close)
+             if(terra)for(let p=-2;p<=2;p++)face(x+p*span/6,top+lift/2,-.78,.16,lift,.27,tint,close)
           }
        }
        if(one||style===NURSERY)continue

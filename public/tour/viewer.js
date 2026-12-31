@@ -1,3 +1,4 @@
+import {seatControl,d1Seat} from './seating.mjs?v=2801'
 import {assetFetch as fetch,packedGLB} from './packed.js?v=8';
 import {groundCover} from './planting.js?v=2506';
 import {flowerbeds} from './flowerbeds.js?v=47';
@@ -7,11 +8,11 @@ import {loadFacadeDetail} from './facade-detail.js?v=2603';
 import {daylight,surfaceFinish,displayFinish} from './daylight.js?v=2403';
 import {installSunlight} from './sunlight-ui.js?v=2603';
 import {outlook,outlookFov} from '../district/skyline.js?v=6';
-import {surroundings} from '../district/panel.js?v=2701';
+import {surroundings} from '../district/panel.js?v=2801';
 import {finishCourt} from '../district/court.js?v=3';
 import {shapeSite,ground,datum,deck,threshold,frontage} from '../district/grade.mjs?v=9';
-import {inGateApron} from '../district/property-lines.mjs?v=2403';
-import {districtGrid,stops,outside} from '../district/navigation.mjs?v=2403';
+import {inGateApron} from '../district/property-lines.mjs?v=2801';
+import {districtGrid,stops,outside} from '../district/navigation.mjs?v=2801';
 import {gardenCraft} from './garden-craft.js?v=2506';
 import {gardenContacts} from './garden-light.js?v=37';
 import {SITE} from './solar.js?v=32';
@@ -73,6 +74,8 @@ const points = {
     campusLook: [[-1080,190,814],[-1308,12,523]],
     longyueLook: [[-275,28,38],[-227,14,0]],
     moonLook: [[423,51,100],[333,23,22]],
+    moonNorthLook: [[424,8,-139],[422,2.4,-164]],
+    moonSouthLook: [[307,7,125],[302,3.2,100]],
     huahongLook: [[462,82,-277],[328,11,-348]],
     luxinFront: [[604,39,533],[655,30,446]],
     oneFront: [[330,49,573],[388,36,472]],
@@ -665,7 +668,9 @@ try {
         if(name==='wireLook')help.textContent='中东路北侧 · 架空线沿街延伸，塔位及弧垂为示意'
         if(name==='forestLook')help.textContent='森林大第 · 南北两区，右侧为规划东小口站'
         if(name==='luxinFront')help.textContent='芦欣家园 · 暖黄色墙身和浅色顶层（示意）'
-        if(name==='oneFront')help.textContent='奥森 ONE · 浅色实墙、分组窗与窗下百叶（示意）'
+        if(name==='oneFront')help.textContent='奥森 ONE · 暖灰石材、深窗洞与竖向百叶（示意）'
+        if(name==='moonNorthLook')help.textContent='奥海明月北区 · 8 号楼东侧入口（总平估位）'
+        if(name==='moonSouthLook')help.textContent='奥海明月南区 · 9、10 号楼之间的入口（总平估位）'
         if(name==='taoAFront')help.textContent='富力桃园 A 区 · 板楼由南至北约 6、11、9 层，东侧两栋塔楼约 20 层'
         if(name==='taoBFront')help.textContent='富力桃园 B 区 · 棕砖、深色百叶和分段入口（示意）'
         if(name==='taoCFront')help.textContent='富力桃园 C 区 · 八栋错排、红棕砖墙和浅色竖框（示意）'
@@ -758,6 +763,10 @@ try {
     const homeTower=data.find(t=>t.id===12);
     let hideDecor=()=>{},switches,home,loading,request=0,journey=null,pausedRoom=null;
     const guide=document.querySelector('#guide');
+    let seatedEye
+    const seat=seatControl(document.querySelector('#seat-control'),handle,()=>{
+        cancelGuide();keys.clear();needsFrame=true;
+    });
     function cancelGuide(){
         pausedRoom=null;
         if(!journey)return;
@@ -765,6 +774,7 @@ try {
         room.value=stage.dataset.room;
     }
     function travel(key){
+        seat.clear();
         cancelGuide();
         if(!guide.checked){lookFrom(home.jump(key));return;}
         const path=home.path(key);
@@ -836,14 +846,15 @@ try {
     function stopHome(){
         request++;enter.disabled=false;enter.textContent='进入 118㎡ 样板间';
         if(view!=='home')return;
-        cancelGuide();home.leave();
+        seat.clear();seatedEye=null;cancelGuide();home.leave();
         keys.clear();walkPointer=undefined;pad.hidden=true;
         delete stage.dataset.room;delete stage.dataset.homePosition;delete stage.dataset.homeWorld;
         delete stage.dataset.apartment;stage.dataset.roaming='false';stage.dataset.motion='';
         homePanel(false);solar.dirty();
     }
     function inspectionLens(){return home.inspecting==='entry'?115:camera.aspect<.9?98:90;}
-    function locate(){
+    function locate(eye=home.local()){
+        seatedEye=eye;
         if((stage.dataset.cabinet||'')!==home.inspecting){
             stage.dataset.cabinet=home.inspecting;
             camera.fov=home.inspecting?inspectionLens():camera.aspect<1.05?79:64;
@@ -851,17 +862,19 @@ try {
             switches?.render();
         }
         const p=home.local(),place=home.location();
-        camera.position.fromArray(home.position());
+        if(!seat.active)seat.prompt(home.inspecting||journey?null:d1Seat(p,home.sign(),home.decor,home.furniture.pose));
+        camera.position.fromArray(home.position(eye));
         camera.rotation.set(p.pitch,p.yaw,0,'YXZ');
         stage.dataset.homePosition=[p.x,p.z,p.yaw,p.pitch].map(t=>t.toFixed(3)).join(',');
         stage.dataset.homeWorld=camera.position.toArray().map(t=>t.toFixed(3)).join(',');
         if(stage.dataset.room!==place||!journey&&room.value!==place){
             stage.dataset.room=place;if(!journey)room.value=place;
             const label=room.querySelector('[value='+place+']').textContent;
-            help.textContent=label+' · 门柜、灯光和电视可调 · '+(coarse()?'方向键移动 · 拖动环顾':'WASD / 方向键移动 · 拖动环顾 · Esc 退出户型');
+            help.textContent=label+' · 靠近座位按 E 坐下或起身 · '+(coarse()?'方向键移动 · 拖动环顾':'WASD / 方向键移动 · 拖动环顾 · Esc 退出户型');
         }
     }
     function lookFrom(p){
+        seat.clear();
         walkPitch=p.pitch;walkYaw=p.yaw;
         keys.clear();walkPointer=undefined;floorPointer=undefined;
         locate();needsFrame=true;handle.focus({preventScroll:true});
@@ -885,7 +898,7 @@ try {
         enter.disabled=true;enter.textContent='加载户型…';
         try{
             if(!home){
-                loading??=import('./apartment.js?v=47').then(mod=>mod.loadApartment({
+                loading??=import('./apartment.js?v=2801').then(mod=>mod.loadApartment({
                     tower:modelRoots.get(12),building:homeTower,renderer,scene,night:water.night,
                     progress:e=>{if(e.total&&enter.disabled)enter.textContent='加载户型 '+Math.round(e.loaded/e.total*100)+'%';}
                 })).catch(e=>{loading=null;throw e;});
@@ -904,7 +917,7 @@ try {
                         home.decor.set(Object.keys(home.decor.items),false);home.redecorate();
                     }
                     hideDecor=installDressing(home.decor,home.rooms,()=>{
-                        cancelGuide();keys.clear();home.redecorate();
+                        seat.clear();cancelGuide();keys.clear();home.redecorate();
                         locate();solar.dirty();needsFrame=true;
                     });
                     const {installChairPreview}=await import('./chair-preview.js?v=45');
@@ -1110,9 +1123,10 @@ try {
         return true;
     }
     addEventListener('keydown', event => {
-        if(view==='home' && event.code==='Escape'){if(!document.querySelector('#home-controls').hidden)switches.hide();else if(!document.querySelector('#decor').hidden)hideDecor();else returnFloor();return;}
+        if(view==='home' && event.code==='Escape'){if(seat.active){seat.toggle();return;}if(!document.querySelector('#home-controls').hidden)switches.hide();else if(!document.querySelector('#decor').hidden)hideDecor();else returnFloor();return;}
         if(view==='walk' && event.code==='Escape'){if(!document.pointerLockElement)exitWalk();return;}
         if(event.isComposing||event.target.isContentEditable||event.target.matches?.('input,select,textarea') || event.ctrlKey || event.metaKey || event.altKey)return;
+        if(view==='home' && event.code==='KeyE'){event.preventDefault();if(!event.repeat)seat.toggle();return;}
         if(view==='walk' && event.code==='KeyF'){event.preventDefault();if(!event.repeat)(air?descend:fly)();return;}
         if(view==='walk' && air && ['Space','KeyE','KeyQ'].includes(event.code)){if(event.code==='Space' && event.target.closest?.('button'))return;event.preventDefault();keys.add(event.code);needsFrame=true;return;}
         if(view==='walk' && /^(Digit|Numpad)[1-4]$/.test(event.code)){
@@ -1144,12 +1158,18 @@ try {
             const action=home.sliders.prompt();
             const caption=action&&pausedRoom?action+'并继续步行':action;
             if(slideButton.textContent!==caption)slideButton.textContent=caption;
-            slideButton.hidden=!caption||!!journey;
+            slideButton.hidden=!caption||!!journey||seat.active;
             const doors=home.sliders.opened();
             if(stage.dataset.openDoors!==doors)stage.dataset.openDoors=doors;
             if(journey){guideStep(dt);return;}
             const p=home.local();
             p.pitch=walkPitch;p.yaw=walkYaw;
+            if(seat.active){
+                const eye=seat.frame(dt,{...p,h:1.55},forward||sideways)
+                p.pitch=walkPitch=eye.pitch;p.yaw=walkYaw=eye.yaw;
+                locate(eye);if(seat.moving)needsFrame=true;
+                return;
+            }
             const step=Math.min(.12,dt)*(keys.has('ShiftLeft')||keys.has('ShiftRight')?2.45:1.32)/Math.max(1,Math.hypot(forward,sideways));
             home.move((-Math.sin(walkYaw)*forward+Math.cos(walkYaw)*sideways)*step,
                 (-Math.cos(walkYaw)*forward-Math.sin(walkYaw)*sideways)*step);
@@ -1208,7 +1228,7 @@ try {
         // camera must never inherit the main camera's visibility mask.
         const local=!inspectionId&&view!=='home'&&!sunlight.shadow.needsUpdate;
         water.reflect(now,camera,local?chooseDetail.reflection:null);
-        if(view==='home')home.reflect(camera);
+        if(view==='home')home.reflect(camera,seatedEye);
         if(local){
             visibility.cull(camera);
             chooseDetail.mainPass(true);

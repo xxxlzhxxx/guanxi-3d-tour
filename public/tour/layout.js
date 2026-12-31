@@ -212,5 +212,5 @@ export function furnitureLayout(model,decor,data){
             }catch{note('无法读取保存的布局。',true);}
         };
     }
-    return {install};
+    return {install,pose};
 }

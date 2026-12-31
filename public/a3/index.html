@@ -5,7 +5,7 @@
 <title>观玺 · A3 约 80㎡</title><link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css?v=3.2">
 <script type="importmap">{"imports":{"three":"../tour/vendor/three.module.min.js"}}</script>
-</head>
+<link rel="stylesheet" href="../tour/seating.css?v=2801"></head>
 <body>
 <header>
 <a id="back" href="../tour/?view=floor&building=18&floor=5" title="回到全区楼层看景"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>全区</a>
@@ -31,8 +31,9 @@
 <a class="diagnose" href="./?bench=1">测试本机漫游帧率 · 约 25 秒</a></aside>
 <div id="map" class="glass"><div><b id="roomname">客厅</b><small>↑ 北</small></div><svg id="mini" viewBox="-.35 -1.24 7.7 15.14" aria-label="点击平面图切换房间"></svg></div>
 <div id="planlabels"></div><div id="notice" role="status" hidden></div>
-<div id="dock"><div id="guide">拖动环视　·　W A S D 或方向键行走　·　点房间切换</div><div id="rooms" class="glass"></div></div>
+<button hidden type="button" id="seat-control" aria-keyshortcuts="E"><kbd>E</kbd><span></span></button>
+<div id="dock"><div id="guide">拖动环视　·　W A S D 或方向键行走　·　靠近座位按 E 坐下或起身</div><div id="rooms" class="glass"></div></div>
 <div id="stick"><i></i></div>
 <div id="loading"><strong>观玺　A3</strong><span>正在准备 80㎡ 样板间…</span></div>
 </main>
-<script type="module" src="./tour.js?v=2701"></script></body></html>
+<script type="module" src="./tour.js?v=2801"></script></body></html>

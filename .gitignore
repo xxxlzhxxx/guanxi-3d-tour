@@ -33,3 +33,8 @@
 *.psd
 node_modules/
 __pycache__/
+
+!/deploy/
+/deploy/*
+!/deploy/Caddyfile
+!/deploy/install.sh

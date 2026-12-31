@@ -3,7 +3,7 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>观玺 · 全区 3D 漫游</title>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel="stylesheet" href="style.css?v=48"><link rel="stylesheet" href="sunlight.css?v=32">
-<link rel="stylesheet" href="gi.css"><link rel="stylesheet" href="../district/style.css?v=7"></head><body>
+<link rel="stylesheet" href="gi.css"><link rel="stylesheet" href="../district/style.css?v=7"><link rel="stylesheet" href="../tour/seating.css?v=2801"></head><body>
 <header><a href="../index.html" class="title" title="查看同机位对比"><span class="seal" aria-hidden="true">玺</span><div><h1>建发越秀 · 观玺</h1><p>全区光影实验　/　21 栋</p></div></a>
 <div id="gi-bar">
 <button data-gi="0" aria-pressed="false">A　原版</button>
@@ -56,7 +56,7 @@
 <option value="makersLook">金隅智造工场 · 厂区</option>
 <option value="campusLook">西小口路 · 研发园</option>
 </optgroup>
-<optgroup label="周边住宅"><option value="longyueLook">龙樾海序 · 南立面</option><option value="moonLook">奥海明月 · 楼间</option><option value="huahongLook">华鸿家园 · 鸟瞰</option></optgroup>
+<optgroup label="周边住宅"><option value="longyueLook">龙樾海序 · 南立面</option><option value="moonLook">奥海明月 · 楼间</option><option value="moonNorthLook">奥海明月 · 北区南门</option><option value="moonSouthLook">奥海明月 · 南区南门</option><option value="huahongLook">华鸿家园 · 鸟瞰</option></optgroup>
 <optgroup label="住宅近景">
 <option value="luxinFront">芦欣家园 · 近景</option>
 <option value="oneFront">奥森 ONE · 近景</option>
@@ -90,6 +90,7 @@
 <button id="controls-toggle" hidden aria-controls="home-controls" aria-expanded="false">门柜与灯光</button>
 <button id="leave-home" hidden>退出户型</button>
 </section>
+<button hidden type="button" id="seat-control" aria-keyshortcuts="E"><kbd>E</kbd><span></span></button>
 <button id="slide-control" type="button" hidden></button>
 <aside id="home-controls" aria-label="门柜与灯光" hidden>
 <div class="decor-row"><div class="switch"><button id="doors-tab" aria-pressed="true">门扇</button><button id="cabinets-tab" aria-pressed="false">收纳</button><button id="lights-tab" aria-pressed="false">灯光与电视</button></div>
@@ -175,7 +176,7 @@
 <p>中东路南侧为<a href="https://yllhj.beijing.gov.cn/ggfw/bjsggml/zhgy/cpq/202206/t20220614_2740404.shtml" target="_blank" rel="noopener">东小口城市休闲公园</a>北段。水道与工行西侧地块参考<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22" target="_blank" rel="noopener">公示航拍图</a>，转角桥的走向与道路衔接参考卫星影像。入口造型、桥面高度、林带和步道为示意。<a href="https://invest.beijing.gov.cn/tcgz/lqzs/202607/t20260707_4750231.html" target="_blank" rel="noopener">科实园区</a>的厂房分组和高度为估算。</p>
 <p>方位按沙盘北向折算。<a href="https://www.beijing.gov.cn/renwen/rwzyd/qxdw/shaozhcqychy/alpkt/202309/t20230921_3263694.html" target="_blank" rel="noopener">奥林匹克塔</a>主塔 246.8 米，含<a href="https://www.sport.gov.cn/n20001280/n20745751/n20767277/c21398832/content.html" target="_blank" rel="noopener">塔顶五环</a>共 264.8 米。五塔轮廓参照<a href="https://cadg.com.cn/cn/works/668/" target="_blank" rel="noopener">设计院照片</a>。盘古大观主楼采用<a href="https://yuchengdasha.com/" target="_blank" rel="noopener">钰珵大厦外观</a>，按<a href="https://www.pangudg.cn/chuzu.html" target="_blank" rel="noopener">楼宇资料</a>估高约 192 米。副塔高度、连廊、裙楼及颜色按照片近似。仅显示两处远景，未模拟沿途远处建筑、地形与实际能见度，不代表具体楼层一定可见。</p>
 <p>按<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/8876995599141.pdf#page=5">宗地测量图</a>与<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22">航拍及路网</a>对位。地势西高东低。按<a href="https://www.lejucaijing.com/news-7535899466395219452.html" target="_blank" rel="noopener">公开报道</a>估算园区高出路面的高度，西侧约 1.7 米，东侧约 5 米，南侧约 1.8–3.9 米。东门前庭、门厅与入园石坪按街道路面齐平，沿水庭花阶升至园林。坡度和踏步均为模拟。</p>
-<p>龙樾海序参考<a href="https://m.lejucaijing.com/news-7447195509565617374.html?originflag=commonshare" target="_blank" rel="noopener">总平</a>与<a href="https://www.sohu.com/a/987423636_121471483" target="_blank" rel="noopener">分段楼高</a>。<a href="https://k.sina.com.cn/article_1661725184_630bea0000100t810.html" target="_blank" rel="noopener">奥海明月</a>约按每层 2.95 米，南区北排依航拍推定，部分层数估读。<a href="https://www.sohu.com/a/428141254_124689" target="_blank" rel="noopener">奥森 ONE</a>按分栋图每层约 2.9 米，另计屋面。</p>
+<p>龙樾海序参考<a href="https://m.lejucaijing.com/news-7447195509565617374.html?originflag=commonshare" target="_blank" rel="noopener">总平</a>与<a href="https://www.sohu.com/a/987423636_121471483" target="_blank" rel="noopener">分段楼高</a>。<a href="https://k.sina.com.cn/article_1661725184_630bea0000100t810.html" target="_blank" rel="noopener">奥海明月</a>约按每层 2.95 米，南北区入口按各自总平估位，南区北排依航拍推定，部分层数估读。<a href="https://www.sohu.com/a/428141254_124689" target="_blank" rel="noopener">奥森 ONE</a>按分栋图每层约 2.9 米，另计屋面。</p>
 <p>龙樾海序参考<a href="https://bucid.com/kfxm/20260714/2501.shtml" target="_blank" rel="noopener">项目外观介绍</a>和<a href="https://newhouse.fang.com/house/2026-06-11/54779361.htm" target="_blank" rel="noopener">阳台效果图</a>，奥海明月参考<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=23" target="_blank" rel="noopener">街景照片</a>。北侧<a href="https://bj.5i5j.com/xq_news/216280.html" target="_blank" rel="noopener">华鸿家园 8 栋板楼</a>依航拍布置，参考<a href="https://m.fang.com/xiaoqu/bj-1010584545.html" target="_blank" rel="noopener">小区实景</a>模拟红砖墙、浅色山墙和双坡屋面。六层檐口约 18.6 米，屋脊估高约 21.6 米。各小区窗格、檐口和屋顶细部为示意，日照按主体轮廓计算。</p>
 <p>操场北侧按<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=39">现状航拍</a>布置工行西三旗园区。<a target="_blank" rel="noopener" href="https://baohuabidding.cn/shbhgjzb/jyxx/018001/018001003/018001003002/20260402/8484369a-daf7-43a0-b8ec-c153d3d2237a.html">招标公告</a>给出现有建筑面积约 5.5 万㎡。<a target="_blank" rel="noopener" href="https://cw2.jangho.com/html/gongchengyeji/guoneigongcheng/2013/0114/364.html">江河幕墙</a>列出工程高度 32 米，暂作主楼最高点。按航拍估算主楼长约 208 米、进深约 28 米，配楼高度为估值。滑杆可调整楼群高度。参照<a target="_blank" rel="noopener" href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=23">现状照片</a>，园区四周按约 2.4 米高的白墙模拟。围墙闭合，步行起点设在墙外。</p>
 <p>隔路预留约 66 米公园。<a href="https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202509/3929705275745.pdf#page=5" target="_blank" rel="noopener">0007 教育用地</a>的楼位与高度为假设。0008 含商业、办公和酒店，按<a href="https://www.sohu.com/a/1017941305_120256223" target="_blank" rel="noopener">公示图</a>布置，最高 45 米，主楼、裙房、低翼、连廊分别估高，滑杆按比例调整。仅供视野与光照比较。</p>
@@ -198,4 +199,4 @@
 </section>
 <div id="status" role="status">正在加载三维模型…</div>
 <div id="compass" aria-label="图示北向">北<span>↑</span></div><p id="help">拖动旋转 · 滚轮缩放 · 点楼看景</p>
-</main><script type="module" src="viewer.js?v=2701"></script></body></html>
+</main><script type="module" src="viewer.js?v=2801"></script></body></html>

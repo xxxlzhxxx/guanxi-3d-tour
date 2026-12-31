@@ -1,6 +1,6 @@
 # 观玺三维沙盘
 
-浏览 21 栋住宅、主园林、东门前庭和周边街区。可切换鸟瞰、楼层看景和自由漫游，调整日照时间，或进入 80 ㎡ 户型。
+浏览 21 栋住宅、主园林、东门前庭和周边街区。可切换鸟瞰、楼层看景和自由漫游，调整日照时间，或进入 80 ㎡ 和 118 ㎡ 户型。
 
 ![观玺全区鸟瞰](public/frames/overview-b.jpg)
 
@@ -22,14 +22,71 @@ python3 -m http.server 8953 --bind 127.0.0.1 --directory public
 | 东门与水景 | [东门前庭](http://127.0.0.1:8953/tour/?view=gateModel) |
 | 富力桃园 | [街区全景](http://127.0.0.1:8953/tour/?view=northernLook) · [A 区](http://127.0.0.1:8953/tour/?view=taoAFront) · [C 区](http://127.0.0.1:8953/tour/?view=taoCFront) |
 | 奥森 ONE | [住宅立面](http://127.0.0.1:8953/tour/?view=oneFront) |
+| 奥海明月 | [北区南门](http://127.0.0.1:8953/tour/?view=moonNorthLook) · [南区南门](http://127.0.0.1:8953/tour/?view=moonSouthLook) |
+| 室内看景 | [118 ㎡ 客厅](http://127.0.0.1:8953/tour/?view=home&room=tv) · [118 ㎡ 主卧](http://127.0.0.1:8953/tour/?view=home&room=master) · [80 ㎡ 客厅窗边](http://127.0.0.1:8953/a3/?room=客厅窗边) |
 | 户型与光影 | [80 ㎡ 户型](http://127.0.0.1:8953/a3/) · [同机位对照](http://127.0.0.1:8953/) |
 
 鸟瞰时拖动旋转，滚轮缩放，WASD 平移。自由漫游时按 F 切换飞行或降落，E 或空格上升，Q 下降。楼层看景可以选择楼栋和楼层，再用日照面板查看阴影变化。
 
+### 坐下看景
+
+在“楼层看景”中选 12 号楼，选择楼层和户位，进入 118 ㎡ 样板间。80 ㎡ 入口也支持相同的坐姿操作。
+
+1. 走近沙发、椅子或床沿，朝向想坐的位置。屏幕下方会显示当前可用座位。
+2. 按 **E** 或点击提示坐下，拖动查看周围。可从上表的客厅、主卧链接直接体验。
+3. 再按 **E**、Esc 或移动即可起身。起身回到坐下前的位置。换房间或调整家具会自动退出坐姿。室外飞行时 E 仍控制上升。
+
+## 服务器部署
+
+这是静态 WebGL 应用。运行只需要完整的 `public/`，无需构建、数据库或 API 凭据。请选择独立站点根目录，保留文件名和子目录结构。服务器要以 JavaScript 类型返回 `.mjs`，按原始字节返回 `.bin`。这些分片由浏览器自行解压，不能额外标记为 `Content-Encoding: gzip`。
+
+### 独立服务
+
+适用于使用 systemd 的 Linux 主机。预装 Caddy 2、Bash、curl、flock 和 cmp。下面用 `demo-host` 表示自己已配置的 SSH 主机别名。检出仓库后，在本机仓库根目录执行。
+
+```sh
+git archive --format=tar.gz --prefix=guanxi/ -o guanxi-site.tar.gz HEAD public deploy
+scp guanxi-site.tar.gz demo-host:~/
+ssh -t demo-host 'set -e
+  work=$(mktemp -d)
+  tar -xzf guanxi-site.tar.gz -C "$work"
+  cd "$work/guanxi"
+  sudo bash deploy/install.sh'
+```
+
+使用已打包的 `guanxi-site.tar.gz` 时可跳过第一行。若拿到仓库 ZIP，在服务器空目录中解压，进入含 `public` 和 `deploy` 的目录后执行 `sudo bash deploy/install.sh`。
+
+脚本把每次发布放入 `/opt/guanxi-3d-tour/releases/`，通过 `current` 切换版本。独立服务 `guanxi-3d-tour.service` 仅监听 `127.0.0.1:18953`。原有站点的配置、端口和目录保持不变。脚本会检查两个入口、交互模块和模型文件，更新检查失败会切回上一个版本。
+
+### 访问与检查
+
+在本机执行 `ssh -N -L 18953:127.0.0.1:18953 demo-host`，打开 [服务器沙盘](http://127.0.0.1:18953/tour/) 或 [服务器户型](http://127.0.0.1:18953/a3/)。关闭隧道只会断开本机访问。
+
+若需对外提供 HTTPS，可在已有反向代理中为独立域名添加站点，转发到上述回环地址。例如使用 Caddy 时，将示例域名换成实际域名，并按现有站点的访问策略配置认证。
+
+```caddyfile
+tour.example.org {
+    reverse_proxy 127.0.0.1:18953
+}
+```
+
+只向浏览器提供 `public/`。不要把仓库根目录、部署归档、SSH 文件、服务器配置或环境变量放入站点目录。私有仓库的访问权限不会延伸到已发布的网站。
+
+在服务器上可用以下命令检查。回滚需要已有一次成功的旧部署，命令在解压目录执行。
+
+```sh
+systemctl is-active guanxi-3d-tour.service
+curl -fsSI http://127.0.0.1:18953/tour/seating.mjs
+curl -fsSI http://127.0.0.1:18953/a3/room.bin
+# 仅在需要回滚时运行
+sudo bash deploy/install.sh --rollback
+```
+
 ## 模型范围
 
 - 富力桃园 C 区按八栋示意，临街中段留空。红棕砖墙搭配浅色竖框。A 区板楼由南向北暂按 6、11、9 层排列，东侧塔楼按 20 层估算。B 区两排长板楼沿用原高度。
-- 奥森 ONE 按开间交替布置不同宽度的窗洞，保留窗间实墙、窗台和局部百叶。窗墙比例来自建模参数。
+- 奥森 ONE 参考[小区实景](https://www.wellcee.com/rent-apartment/1698327579749443)按中间宽窗、两侧窄窗、两列百叶和层间挑檐建模，背面和未见部分按同类窗组推定。
+- 奥海明月依据[分区总平图](https://k.sina.com.cn/article_1661725184_630bea0000100t810.html)和[街景与航拍](https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22)估算入口。北区南门暂设在 A8 东侧，南区南门位于 B9 和 B10 之间。门址、宽度和造型未经现场测量。
 - 街区高度、材质、位置和规划设施均为近似值，日照结果仅供可视化参考。精确尺寸和工程结论需以实测及正式资料为准。页面“周边”面板列出了参考来源。
 
 ## 维护与校验
@@ -44,6 +101,7 @@ python3 -m http.server 8953 --bind 127.0.0.1 --directory public
 node tests/district.mjs
 node tests/apartment.mjs
 node tests/lighting.mjs
+node tests/seating.mjs
 ```
 
 检查覆盖周边楼栋与楼高、射线遮挡与拾取、漫游连通性、户型布局、接触阴影和园景可见性。模型数据更新后应同时在 Chrome 核对实际画面。

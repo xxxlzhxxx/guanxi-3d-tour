@@ -1,7 +1,8 @@
+import {seatControl,a3Seat} from '../tour/seating.mjs?v=2801'
 import {finishCourt} from '../district/court.js?v=3'
 import {shapeSite,placePlant} from '../district/grade.mjs'
-import {inGateApron} from '../district/property-lines.mjs?v=2'
-import {district} from '../district/scene.js?v=2701'
+import {inGateApron} from '../district/property-lines.mjs?v=2801'
+import {district} from '../district/scene.js?v=2801'
 import {areas} from '../district/blocks.mjs?v=2701'
 import {apartmentLights,horizon} from './lighting.js?v=4.1'
 import * as T from 'three'
@@ -160,6 +161,7 @@ function populate(){
     choose(true,true)
 }
 function choose(first=false,init=false){
+    seat.clear()
     b=buildings.find(v=>v.id===+$('building').value)
     const opts=stacks(b)
     if(first){
@@ -426,6 +428,7 @@ $('switches').onclick=()=>panel('drawer')
 document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>mode==='place'?switchMode('plan'):panel())
 document.querySelectorAll('[data-mode]').forEach(el=>el.onclick=()=>switchMode(el.dataset.mode))
 function switchMode(m){
+    seat.clear()
     mode=m;const walk=m==='walk'
     canvas.dataset.mode=m
     if(walk&&x!=null&&!valid(x,z)){jump(room);return}
@@ -488,9 +491,13 @@ function resize(){
 }
 $('overlay').onchange=resize
 const keys=new Set(),ray=new T.Raycaster()
+const seat=seatControl($('seat-control'),canvas,()=>{keys.clear();mark()})
 const movement=['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown']
 window.addEventListener('keydown',e=>{
-    if(e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return
+    if(e.isComposing||e.target.isContentEditable||e.target.matches?.('select,textarea,input')||e.ctrlKey||e.altKey||e.metaKey)return
+    if(mode==='walk'&&(e.code==='KeyE'||(seat.active&&e.code==='Escape'))){
+        e.preventDefault();if(!e.repeat)seat.toggle();return
+    }
     if(e.code==='Escape'){panel();switchMode('walk')}
     if(e.code==='KeyG'&&!e.repeat)$('shade').click()
     if(movement.includes(e.code)){e.preventDefault();keys.add(e.code)}
@@ -571,7 +578,9 @@ let last=performance.now()
 function tick(t){
     const dt=Math.min(.054,(t-last)*.001);last=t
     doorUpdate(dt)
-    if(mode==='walk')move(dt)
+    if(mode==='walk'&&!seat.active)move(dt)
+    const walking=dx||dz||keys.size
+    if(seat.moving||seat.active&&walking)mark()
     benchmark?.(t,(name,phase)=>{
         const [a,b,c,d,h,p]=plan.stops[name]
         x=a;z=b+(name==='客厅'?.76:name==='儿童房'?-.52:name==='厨房'?-.58:name==='书房'?.30:0)*(.5-.5*Math.cos(phase))
@@ -579,12 +588,15 @@ function tick(t){
         pitch=-p+.074*Math.sin(phase*2);height=h;mark()
     })
     if(dirty){
-        camera.position.set(sign*x,height,z);camera.rotation.set(pitch,yaw,0,'YXZ')
-        $('pointer').setAttribute('transform','translate('+(sign===1?x:7-x)+' '+z+') rotate('+(-yaw*180/Math.PI)+')')
-        if(useFull&&mode==='walk')park.frame(camera,x,z)
+        const eye=seat.frame(dt,{x,z,yaw,pitch,h:height},walking)
+        yaw=eye.yaw;pitch=eye.pitch
+        if(mode==='walk'&&!seat.active)seat.prompt(a3Seat(eye,sign,items,which))
+        camera.position.set(sign*eye.x,eye.h,eye.z);camera.rotation.set(pitch,yaw,0,'YXZ')
+        $('pointer').setAttribute('transform','translate('+(sign===1?eye.x:7-eye.x)+' '+eye.z+') rotate('+(-yaw*180/Math.PI)+')')
+        if(useFull&&mode==='walk')park.frame(camera,eye.x,eye.z)
         if(mode==='walk')surroundings.facadeDetail(land.worldToLocal(districtEye.copy(camera.position)))
         lights.compose()
-        reflection.draw(camera,sign,{x,z,yaw,night},mode==='walk')
+        reflection.draw(camera,sign,{...eye,night},mode==='walk')
         renderer.render(stage,mode==='walk'?camera:ortho)
         dirty=false
     }

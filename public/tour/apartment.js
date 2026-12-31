@@ -1,6 +1,6 @@
 import {assetFetch as fetch,packedGLB} from './packed.js';
 import {gi, loadGI, selectLayout, sampleGI, shadeGI, trackSun} from './gi.js';
-import {furnitureLayout} from './layout.js?v=47';
+import {furnitureLayout} from './layout.js?v=2801';
 import {chairPreview} from './chair-preview.js?v=45';
 import {roomLightShader} from './home-controls.js?v=47';
 import {interiorReflection} from './room-reflection.js?v=45';
@@ -288,7 +288,7 @@ export async function loadApartment({tower,building,renderer,scene,night,progres
             focus=id;cabinet=cabinet===id?'':id;
             return p;
         },
-        reflect(camera){reflection.draw(camera,l,p,decor.visible.has('tv'));},
+        reflect(camera,eye=p){reflection.draw(camera,l,eye,decor.visible.has('tv'));},
         updateDoors(dt,walking){
             const step=Math.min(dt,.12);
             if(walking)clearInspection();
@@ -341,8 +341,12 @@ export async function loadApartment({tower,building,renderer,scene,night,progres
             p.x=q.x;p.z=q.z;
             return true;
         },
-        position(){
-            if(!focus)return l.world(p.x,p.z);
+        position(eye=p){
+            if(!focus){
+                const loc=l.world(eye.x,eye.z)
+                if(eye.h!=null)loc[1]=l.origin.y+eye.h
+                return loc
+            }
             const [x,z,h]=views[focus],loc=l.world(x,z);
             loc[1]=l.origin.y+h;return loc;
         },

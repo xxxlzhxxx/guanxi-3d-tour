@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {ground} from './grade.mjs'
-import {boundaryPlan,sections} from './property-lines.mjs?v=2403'
+import {boundaryPlan,sections} from './property-lines.mjs?v=2801'
 
 // One instanced bay of open ironwork. Box sections stay legible from either
 // side and cast real gaps in the shadow. No blended sheets across footpaths.

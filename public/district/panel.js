@@ -1,9 +1,9 @@
 import * as T from 'three'
 import {areas,hit,winterEnvelope} from './blocks.mjs?v=2701'
 import {ground} from './grade.mjs'
-import {southRoad} from './navigation.mjs?v=2403'
+import {southRoad} from './navigation.mjs?v=2801'
 import {landmarks} from './skyline.js?v=6'
-import {district} from './scene.js?v=2701'
+import {district} from './scene.js?v=2801'
 import {contextShadow} from '../tour/estate.js?v=2403'
 
 const $=s=>document.querySelector(s)
@@ -122,6 +122,7 @@ export function surroundings({scene,stage,camera,solar,select,aim,query,tree,str
  $('#district-guide').onclick=()=>{open(false);select('demo')}
  const follow=$('#follow-sun'),readout=$('#sun-hit'),hint=$('#district-hit')
  const lightFrames={
+   moonNorthLook:[422,-163,76],moonSouthLook:[302,101,78],oneFront:[380,463,175],
    district:[-80,0,1910],xisanqiLook:[-1000,0,1240],xinduLook:[-1030,-395,490],
    mixcLook:[-875,-465,287],jinyuLook:[-1230,-321,435],mapleLook:[-1110,-758,530],
    feiliGateLook:[-776,-746,92],taoGateLook:[210,-521,113],gardenGateLook:[-178,23,141],officeGateLook:[-1288,-309,121],
