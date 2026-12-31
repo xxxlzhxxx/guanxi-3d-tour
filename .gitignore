@@ -1,4 +1,4 @@
-# Only the local viewer and its regression tests belong in this repository.
+# Allow only the viewer, tests and deployment files.
 /*
 !/.gitignore
 !/README.md
@@ -38,3 +38,9 @@ __pycache__/
 /deploy/*
 !/deploy/Caddyfile
 !/deploy/install.sh
+
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/pages.yml

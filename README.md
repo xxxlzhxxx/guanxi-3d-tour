@@ -2,6 +2,10 @@
 
 浏览 21 栋住宅、主园林、东门前庭和周边街区。可切换鸟瞰、楼层看景和自由漫游，调整日照时间，或进入 80 ㎡ 和 118 ㎡ 户型。
 
+[在线沙盘](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=district) · [东门前庭](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=gateModel) · [118 ㎡ 客厅](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=home&room=tv) · [80 ㎡ 户型](https://xxxlzhxxx.github.io/guanxi-3d-tour/a3/) · [光影对照](https://xxxlzhxxx.github.io/guanxi-3d-tour/)
+
+建议用支持 WebGL 2 的桌面版 Chrome 打开。沙盘首次加载会下载并解压约 125 MiB 的主模型，建议使用 Wi-Fi。进入户型后靠近沙发、椅子或床沿，按 **E** 坐下，再按一次起身。
+
 ![观玺全区鸟瞰](public/frames/overview-b.jpg)
 
 ## 本机运行
@@ -36,7 +40,17 @@ python3 -m http.server 8953 --bind 127.0.0.1 --directory public
 2. 按 **E** 或点击提示坐下，拖动查看周围。可从上表的客厅、主卧链接直接体验。
 3. 再按 **E**、Esc 或移动即可起身。起身回到坐下前的位置。换房间或调整家具会自动退出坐姿。室外飞行时 E 仍控制上升。
 
-## 服务器部署
+## 用 GitHub Pages 发布
+
+无需自备域名。以下流程用于公开仓库。公开前请核对所有分支和历史提交，确保代码、模型、贴图与署名均可公开，且不包含密钥或私人信息。
+
+1. 在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。
+2. 到 **Actions → Publish Pages → Run workflow**，选择 `main` 运行。完成后点击部署记录中的站点链接。在项目网址末尾加上 `tour/` 可直接打开三维沙盘，`a3/` 为 80 ㎡ 户型。
+3. 后续将 `public/` 或 [发布流程](.github/workflows/pages.yml) 的变更推送到 `main` 即可自动更新。仅修改说明文件不会触发部署。需要回滚时，将要撤销的站点变更用 `git revert` 还原并推送。
+
+工作流只上传 `public/` 里的静态文件，无需填写个人令牌。公开仓库中的其余文件和提交历史仍可通过 GitHub 访问。使用自己的仓库时，请把本文在线链接的用户名和仓库名换成自己的，并保留相对资源路径。
+
+## 自有服务器部署
 
 这是静态 WebGL 应用。运行只需要完整的 `public/`，无需构建、数据库或 API 凭据。请选择独立站点根目录，保留文件名和子目录结构。服务器要以 JavaScript 类型返回 `.mjs`，按原始字节返回 `.bin`。这些分片由浏览器自行解压，不能额外标记为 `Content-Encoding: gzip`。
 
