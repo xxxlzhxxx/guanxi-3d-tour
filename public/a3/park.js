@@ -26,18 +26,60 @@ export function exposed(bounds,openings,x,z){
     return false
 }
 
+// The estate is moved and rotated around the room, so the selected bay is
+// axis-aligned in world space. Its finished floor is above the slab datum.
+export const floorOffset=.254
+export function apartmentShell(root){
+    const planes=[new T.Plane(new T.Vector3(-1,0,0)),new T.Plane(new T.Vector3(1,0,0)),
+        new T.Plane(new T.Vector3(0,-1,0)),new T.Plane(new T.Vector3(0,1,0))]
+    const blocks=new Map(),variants=new Map()
+    for(const mesh of root.children){
+        const id=mesh.userData.block
+        if(!id||!mesh.isMesh)continue
+        if(!blocks.has(id))blocks.set(id,[])
+        blocks.get(id).push([mesh,mesh.material])
+    }
+    let current=[]
+    return (building,bay)=>{
+        // Only remove this flat's old glazing, walls and balcony, including
+        // the projecting end wall if the flat is at the end of the building.
+        const center=3.5*bay.sign,half=bay.width/2
+        planes[0].constant=center-half-(bay.i===0?.6:0)
+        planes[1].constant=-center-half-(bay.i===building.floor_bays.length-1?.6:0)
+        planes[2].constant=-floorOffset-.005
+        planes[3].constant=floorOffset-building.floor_height-.005
+        const next=blocks.get(building.id)||[]
+        if(next===current)return
+        for(const [mesh,original] of current)mesh.material=original
+        current=next
+        for(const [mesh,original] of current){
+            // Materials are shared between towers. Never clip another tower
+            // or allocate new materials on each floor / apartment change.
+            if(!variants.has(original)){
+                const cut=original.clone()
+                cut.onBeforeCompile=original.onBeforeCompile
+                cut.customProgramCacheKey=original.customProgramCacheKey
+                cut.clippingPlanes=planes
+                cut.clipIntersection=true
+                variants.set(original,cut)
+            }
+            mesh.material=variants.get(original)
+        }
+    }
+}
+
 // Draw just the visible placements of each species, in at most three batches.
 // Vertex data is immutable. Only the compact list of transforms changes.
 export function windowPark(root,openings){
     const props=[],proto=new Map(),clusters=[],visible=new T.Frustum()
     const mat=new T.Matrix4(),local=new T.Matrix4(),eye=new T.Vector3()
     for(const o of [...root.children]){
-        const {proto:id,placements,range,lod=0,block}=o.userData
+        const {proto:id,placements,range,lod=0}=o.userData
         o.updateMatrix();o.matrixAutoUpdate=false
         if(o.material.transparent)o.material.forceSinglePass=true
         const box=o.geometry.boundingBox
         if(!id){
-            props.push({o,block,box,bounds:new T.Box3()})
+            props.push({o,box,bounds:new T.Box3()})
             continue
         }
         if(placements)proto.set(id,{rows:placements,levels:[]})
@@ -66,13 +108,14 @@ export function windowPark(root,openings){
     }
     clusters.push(...grid.values())
     const batches=Array.from(proto.values()).flatMap(v=>v.levels.map(k=>k.batch))
+    const selectShell=apartmentShell(root)
     return {
-        select(block,sign){
+        select(building,bay){
+            selectShell(building,bay)
             root.updateWorldMatrix(true,false)
-            local.makeScale(sign,1,1).multiply(root.matrixWorld)
+            local.makeScale(bay.sign,1,1).multiply(root.matrixWorld)
             for(const v of [...props,...clusters]){
                 v.bounds.copy(v.box).applyMatrix4(local)
-                v.allowed=v.block!==block
             }
         },
         frame(camera,x,z){
@@ -80,7 +123,7 @@ export function windowPark(root,openings){
             mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(root.matrixWorld)
             visible.setFromProjectionMatrix(mat)
             eye.copy(camera.position).applyMatrix4(mat.copy(root.matrixWorld).invert())
-            for(const v of props)v.o.visible=v.allowed&&visible.intersectsBox(v.box)&&exposed(v.bounds,openings,x,z)
+            for(const v of props)v.o.visible=visible.intersectsBox(v.box)&&exposed(v.bounds,openings,x,z)
             for(const batch of batches)batch.count=0
             for(const tile of clusters){
                 if(!visible.intersectsBox(tile.box)||!exposed(tile.bounds,openings,x,z))continue

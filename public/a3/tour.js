@@ -8,7 +8,7 @@ import {apartmentLights,horizon} from './lighting.js?v=4.1'
 import * as T from 'three'
 import {interiorReflection} from './reflection.js?v=4.1'
 import {GLTFLoader} from '../tour/vendor/GLTFLoader.js'
-import {windowPark,readPark,roadside,gardenControl} from './park.js?v=3001'
+import {windowPark,readPark,roadside,gardenControl,apartmentShell,floorOffset} from './park.js?v=3101'
 import {stacks,canWalk,canPlace,footprint,overlap,deckActive,doorBounds} from './logic.mjs?v=4.1'
 const $=id=>document.getElementById(id),canvas=$('stage'),params=new URLSearchParams(location.search)
 const loader=new GLTFLoader(),json=async p=>(await fetch(p)).json()
@@ -26,6 +26,7 @@ Promise.all([json('layout.json?v=4.1'),json('../tour/buildings.json'),load(),loa
 function start([plan,buildings,model,foliage,transfer]){
 const stage=new T.Scene(),camera=new T.PerspectiveCamera(67,1,.026,11500),ortho=new T.OrthographicCamera(-5,5,8,-8,.1,38)
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
+renderer.localClippingEnabled=true
 renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
 renderer.shadowMap.autoUpdate=false
@@ -176,7 +177,7 @@ function choose(first=false,init=false){
     if(!init&&mode==='walk')canvas.focus({preventScroll:true})
     if(sign&&sign!==bay.sign)yaw=-yaw
     sign=bay.sign;model.scale.x=sign
-    const origin=new T.Vector3(b.position[0],b.base+(level-1)*b.floor_height+.254,-b.position[1])
+    const origin=new T.Vector3(b.position[0],b.base+(level-1)*b.floor_height+floorOffset,-b.position[1])
     origin.add(new T.Vector3(bay.x,0,-(bay.north+bay.south)/2).applyAxisAngle(new T.Vector3(0,1,0),b.angle))
     land.position.copy(origin).negate()
     world.rotation.y=-b.angle;world.position.set(3.5*sign,0,6.45)
@@ -203,22 +204,32 @@ function choose(first=false,init=false){
     mark(true)
 }
 $('building').onchange=()=>choose(true);$('bay').onchange=$('floor').onchange=()=>choose()
+let selectSimple
 function scenery(){
-    park?.select(b.id,sign)
     simple.visible=!useFull
     if(full)full.visible=useFull
-    if(useFull)return
-    if(simple.children.length){
-        for(const o of simple.children){o.visible=o.userData.block!==b.id;previewLevel(o)}
-        return
+    if(useFull)return park.select(b,bay)
+    if(!selectSimple){
+        buildSimple()
+        selectSimple=apartmentShell(simple)
     }
+    selectSimple(b,bay)
+    for(const o of simple.children)previewLevel(o)
+}
+function buildSimple(){
     const cube=new T.BoxGeometry()
-    function batch(rows,geo,host=0,parent=simple){
+    function batch(rows,geo,building){
         const inst=new T.InstancedMesh(geo,new T.MeshLambertMaterial(),rows.length)
         rows.forEach(([x,y,z,w,h,d,c],i)=>{
             inst.setMatrixAt(i,new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z))
             inst.setColorAt(i,new T.Color(c))
-        });inst.userData.block=host;inst.visible=host!==b.id;parent.add(inst)
+        })
+        if(building){
+            inst.userData.block=building.id
+            inst.position.set(building.position[0],0,-building.position[1])
+            inst.rotation.y=building.angle
+        }
+        simple.add(inst)
     }
     // Leave the northern notch for the shared running track and campus.
     batch([[0,1.48,38,310,.9,136,0x576f55],[-91,1.48,-82,85,.9,104,0x576f55],
@@ -226,10 +237,10 @@ function scenery(){
     for(const o of buildings){
         const rows=[]
         for(const v of o.floor_bays){
-            let X=o.position[0]+v.x,Z=-o.position[1]-(v.north+v.south)/2,H=v.floors*3,D=v.north-v.south
+            const X=v.x,Z=-(v.north+v.south)/2,H=v.floors*o.floor_height,D=v.north-v.south
             rows.push([X,o.base+H/2,Z,v.width,H,D,0xc3bdac],[X,o.base+H+.3,Z,v.width+.1,.65,D+.5,0x9a8466])
             for(let k=0;k<v.floors;k++)for(let s of [-1,1]){
-                const y=o.base+3*k
+                const y=o.base+o.floor_height*k
                 for(let a of [-1,1]){
                     rows.push([X+a*v.width*.247,y+1.57,Z+s*(D/2+.05),v.width*.35,2.05,.18,0x476073],
                         [X+a*v.width*.247,y+1.57,Z+s*(D/2+.15),.09,2.05,.12,0x44474b])
@@ -237,7 +248,7 @@ function scenery(){
                 rows.push([X,y+.163,Z+s*(D/2+.15),v.width,.18,.48,0xe9e1cf])
             }
         }
-        batch(rows,cube,o.id)
+        batch(rows,cube,o)
     }
     let seed=4329
     const rand=()=>((seed=seed*16807%2147483647)/2147483647)

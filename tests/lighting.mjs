@@ -2,14 +2,16 @@ import {registerHooks} from 'node:module'
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
+import {stacks} from '../public/a3/logic.mjs'
 registerHooks({resolve(id,context,next){
     if(id==='three')return {shortCircuit:true,url:new URL('../public/tour/vendor/three.module.min.js',import.meta.url).href}
     return next(id,context)
 }})
 const T=await import('three')
 const {floorContacts}=await import('../public/a3/contact.js')
-const {windowPark,exposed,gardenControl}=await import('../public/a3/park.js')
+const {windowPark,exposed,gardenControl,apartmentShell,floorOffset}=await import('../public/a3/park.js')
 const plan=JSON.parse(fs.readFileSync('public/a3/layout.json'))
+const buildings=JSON.parse(fs.readFileSync('public/tour/buildings.json'))
 const buf=gunzipSync(fs.readFileSync('public/a3/transport.bin'))
 const floor=floorContacts(plan,buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),1024*1024*4)
 for(const [id,p] of Object.entries(plan.pieces))floor.place(id,{...p,turn:0})
@@ -43,9 +45,10 @@ for(const sign of [1,-1]){
     const props=[]
     const plane=new T.BoxGeometry(.5,.5,.5)
     plane.computeBoundingBox()
+    const original=new T.MeshBasicMaterial()
     for(const block of [18,19]){
         const geo=plane.clone().translate(2*sign,1,55)
-        const mesh=new T.Mesh(geo,new T.MeshBasicMaterial())
+        const mesh=new T.Mesh(geo,original)
         mesh.userData={block};props.push(mesh);root.add(mesh)
     }
     for(const lod of [0,1,2]){
@@ -56,14 +59,53 @@ for(const sign of [1,-1]){
     }
     const park=windowPark(root,plan.windows)
     camera.position.set(2*sign,1,9);camera.lookAt(2*sign,1,55)
-    park.select(18,sign);park.frame(camera,2,9)
-    assert(!props[0].visible&&props[1].visible)
+    const select=id=>{
+        const building=buildings.find(b=>b.id===id)
+        park.select(building,stacks(building,5).find(v=>v.unit===4&&v.sign===sign))
+        park.frame(camera,2,9)
+    }
+    select(18)
+    const cut=props[0].material
+    assert(props.every(o=>o.visible))
+    assert(cut.clipIntersection&&cut.clippingPlanes.length===4)
+    assert.equal(props[1].material,original)
     assert.deepEqual(root.children.slice(2).map(m=>m.count),[1,1,1])
-    park.select(19,sign);park.frame(camera,2,9)
-    assert(!props[1].visible&&props[0].visible)
+    select(19)
+    assert(props.every(o=>o.visible))
+    assert.equal(props[0].material,original)
+    assert.equal(props[1].material,cut)
     camera.lookAt(2*sign,1,0);park.frame(camera,2,9)
     assert(!root.children.some(m=>m.visible))
 }
+// The simplified scene uses instanced floor boxes. Across all A3 stacks the cut
+// must stay inside one storey, preserving every adjacent flat and both end walls
+// unless the selected flat itself occupies that end.
+const simple=new T.Group(),shared=new T.MeshLambertMaterial()
+for(const b of buildings){
+    const mesh=new T.InstancedMesh(new T.BoxGeometry(),shared,1)
+    mesh.userData.block=b.id
+    simple.add(mesh)
+}
+const selectSimple=apartmentShell(simple)
+let flats=0
+for(const b of buildings)for(const bay of stacks(b)){
+    selectSimple(b,bay)
+    const mat=simple.children.find(o=>o.userData.block===b.id).material
+    assert.equal(simple.children.filter(o=>o.material!==shared).length,1)
+    const clipped=(x,y,z)=>mat.clippingPlanes.every(p=>p.distanceToPoint(new T.Vector3(x,y,z))<0)
+    for(const z of [-1.1,0,12.9,14]){
+        const x=3.5*bay.sign
+        assert(clipped(x,1.5,z))
+        assert(!clipped(x,-floorOffset-.1,z))
+        assert(!clipped(x,b.floor_height-floorOffset+.1,z))
+        for(const other of b.floor_bays){
+            if(other.x!==bay.x)assert(!clipped(x+other.x-bay.x,1.5,z))
+        }
+    }
+    flats+=bay.floors
+}
+assert.equal(shared.clippingPlanes,null)
+assert(flats>370)
 // A normal visit starts with the garden, even when the link specifies only a flat.
 // The benchmark and an explicit simple view must avoid any background download.
 const oldHistory=globalThis.history
