@@ -8,7 +8,7 @@ import {apartmentLights,horizon} from './lighting.js?v=4.1'
 import * as T from 'three'
 import {interiorReflection} from './reflection.js?v=4.1'
 import {GLTFLoader} from '../tour/vendor/GLTFLoader.js'
-import {windowPark,readPark,roadside} from './park.js?v=3.2'
+import {windowPark,readPark,roadside,gardenControl} from './park.js?v=3001'
 import {stacks,canWalk,canPlace,footprint,overlap,deckActive,doorBounds} from './logic.mjs?v=4.1'
 const $=id=>document.getElementById(id),canvas=$('stage'),params=new URLSearchParams(location.search)
 const loader=new GLTFLoader(),json=async p=>(await fetch(p)).json()
@@ -267,41 +267,40 @@ function scenery(){
     forest(tree.userData.trees.filter(p=>p[2]>-136).map(p=>placePlant([...p])),simple)
     // The park belt and distant buildings are shared with the estate viewer.
 }
-const exterior=$('exterior')
-exterior.textContent='加载园景'
-exterior.onclick=async()=>{
-    if(!full){
-        exterior.disabled=true
-        try{
-            exterior.textContent='准备园景…'
-            const loaded=await readPark(loader,f=>exterior.textContent=f===1?'准备园景…':'园景 '+Math.round(f*100)+'%')
-            for(const o of [...loaded.children]){
-                // Nearby road/track layers in this premerged asset would cover
-                // the new pavement, including the old north road's markings.
-                const {min,max}=o.geometry.boundingBox
-                if(!o.userData.proto&&!o.userData.block&&max.y<.31&&min.y>=0&&
-                   (min.z<=-136.45||max.z>=111||min.x<=-158||max.x>=175)){
-                    loaded.remove(o);continue
-                }
-                if(o.userData.placements)o.userData.placements=o.userData.placements.filter(p=>p[2]>-136).map(placePlant)
-                const box=o.geometry.boundingBox
-                if(!o.userData.proto&&box.max.z>97&&box.max.y<5)road(o)
+const garden=gardenControl($('exterior'),params,{
+    async load(signal,progress){
+        const loaded=await readPark(loader,progress,signal)
+        signal.throwIfAborted()
+        for(const o of [...loaded.children]){
+            // Nearby road/track layers in this premerged asset would cover
+            // the new pavement, including the old north road's markings.
+            const {min,max}=o.geometry.boundingBox
+            if(!o.userData.proto&&!o.userData.block&&max.y<.31&&min.y>=0&&
+               (min.z<=-136.45||max.z>=111||min.x<=-158||max.x>=175)){
+                loaded.remove(o);continue
             }
-            shapeSite(loaded)
-            const details=finishCourt(loaded,true)
-            park=windowPark(loaded,plan.windows)
-            loaded.add(details)
-            full=loaded
-            land.add(full)
-        }catch(e){console.error(e);exterior.textContent='重新加载园景';notice('全区园景加载失败，已保留简化园景');return false}
-        finally{exterior.disabled=false}
+            if(o.userData.placements)o.userData.placements=o.userData.placements.filter(p=>p[2]>-136).map(placePlant)
+            const box=o.geometry.boundingBox
+            if(!o.userData.proto&&box.max.z>97&&box.max.y<5)road(o)
+        }
+        shapeSite(loaded)
+        const details=finishCourt(loaded,true)
+        park=windowPark(loaded,plan.windows)
+        loaded.add(details)
+        full=loaded
+        land.add(full)
+    },
+    show(enabled){
+        if(enabled===useFull)return
+        useFull=enabled
+        scenery()
+        mark()
+    },
+    failed(err){
+        console.error(err)
+        notice('全区园景加载失败，已保留简化园景')
     }
-    useFull=!useFull
-    if(useFull)params.set('garden','full');else params.delete('garden')
-    history.replaceState(null,'','?'+params)
-    exterior.textContent=useFull?'全区园景':'简化园景';exterior.setAttribute('aria-pressed',useFull);scenery();mark()
-    return useFull
-}
+})
 function mini(){
     const map=$('mini')
     const point=(x,z)=>[sign>0?x:7-x,z],rect=([x,z,w,d],fill)=>'<rect x="'+(point(x,z)[0]-w/2)+'" y="'+(z-d/2)+'" width="'+w+'" height="'+d+'" fill="'+fill+'" stroke="none"/>'
@@ -572,7 +571,7 @@ function move(dt){
 let benchmark
 if(params.has('bench')){
     for(const k of [...params.keys()])if(k!=='bench')params.delete(k)
-    import('./bench.js?v=4.1').then(m=>benchmark=m.measure(renderer,jump,()=>exterior.onclick()))
+    import('./bench.js?v=4.1').then(m=>benchmark=m.measure(renderer,jump,garden.enable))
 }
 let last=performance.now()
 function tick(t){
@@ -608,6 +607,6 @@ jump(params.get('room')||'餐客厅')
 if(['plan','place'].includes(initialMode))switchMode(initialMode)
 new ResizeObserver(resize).observe(canvas)
 tick(performance.now());$('loading').hidden=true
-if(params.get('garden')==='full')exterior.click()
+garden.start()
 }
 

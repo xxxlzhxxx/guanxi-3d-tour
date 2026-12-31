@@ -105,11 +105,66 @@ export function windowPark(root,openings){
 }
 
 
-export async function readPark(loader,progress){
+// Keep the room interactive while the worker downloads the garden. A cancelled
+// request must not replace a later choice, even if GLTF parsing has started.
+export function gardenControl(button,params,{load,show,failed}){
+    let pending=null,ready=false,active=false
+    function label(text,title){
+        button.textContent=text
+        button.title=title
+        button.setAttribute('aria-pressed',String(active))
+    }
+    async function select(full,remember=false){
+        if(remember){
+            if(full)params.delete('garden')
+            else params.set('garden','simple')
+            history.replaceState(null,'','?'+params)
+        }
+        pending?.abort()
+        pending=null
+        if(full&&!ready){
+            const request=new AbortController()
+            pending=request
+            const progress=f=>{
+                if(request.signal.aborted)return
+                label(f===1?'准备园景…':'园景 '+Math.round(f*100)+'%','点击停止加载，使用简化园景')
+            }
+            label('加载园景…','点击停止加载，使用简化园景')
+            try{
+                await load(request.signal,progress)
+                if(request.signal.aborted)return false
+                ready=true
+            }catch(err){
+                if(request.signal.aborted)return false
+                label('重试园景','重新加载全区园景')
+                failed(err)
+                return false
+            }finally{
+                if(pending===request)pending=null
+            }
+        }
+        active=full
+        if(full)label('全区园景','切换到简化园景')
+        else label('简化园景','切换到全区园景')
+        show(full)
+        return full
+    }
+    button.onclick=()=>select(!pending&&!active,true)
+    return {
+        // The benchmark measures two simplified scenes before enabling the park.
+        start:()=>select(!params.has('bench')&&params.get('garden')!=='simple'),
+        enable:()=>select(true)
+    }
+}
+
+export async function readPark(loader,progress,signal){
+    signal.throwIfAborted()
     const worker=new Worker(new URL('./assemble.js?v=3.2',import.meta.url))
-    let bytes
+    let bytes,abort
     try{
         bytes=await new Promise((resolve,reject)=>{
+            abort=()=>reject(signal.reason)
+            signal.addEventListener('abort',abort,{once:true})
             worker.onerror=e=>reject(Error(e.message))
             worker.onmessage=({data})=>{
                 if(data.error)reject(Error(data.error))
@@ -117,7 +172,10 @@ export async function readPark(loader,progress){
                 else progress(data.progress)
             }
         })
-    }finally{worker.terminate()}
+    }finally{
+        signal.removeEventListener('abort',abort)
+        worker.terminate()
+    }
     return (await loader.parseAsync(bytes,'./')).scene
 }
 

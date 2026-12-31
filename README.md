@@ -1,115 +1,98 @@
-# 观玺三维沙盘
+# 建发越秀 · 观玺三维沙盘
 
-浏览 21 栋住宅、主园林、东门前庭和周边街区。可切换鸟瞰、楼层看景和自由漫游，调整日照时间，或进入 80 ㎡ 和 118 ㎡ 户型。
+在浏览器里看 21 栋住宅、园林和周边街区。可以从鸟瞰切到某一层的窗边，调整日期和时间观察遮挡，也可以走进两套样板间，坐下看窗外。
 
-[在线沙盘](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=district) · [东门前庭](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=gateModel) · [118 ㎡ 客厅](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=home&room=tv) · [80 ㎡ 户型](https://xxxlzhxxx.github.io/guanxi-3d-tour/a3/) · [光影对照](https://xxxlzhxxx.github.io/guanxi-3d-tour/)
+**[进入三维沙盘](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=district)**　·　**[80 ㎡ 样板间](https://xxxlzhxxx.github.io/guanxi-3d-tour/a3/)**　·　**[118 ㎡ 样板间](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=home&room=tv)**　·　[同机位光影对照](https://xxxlzhxxx.github.io/guanxi-3d-tour/)
 
-建议用支持 WebGL 2 的桌面版 Chrome 打开。沙盘首次加载会下载并解压约 125 MiB 的主模型，建议使用 Wi-Fi。进入户型后靠近沙发、椅子或床沿，按 **E** 坐下，再按一次起身。
+[![观玺全区鸟瞰，点击进入三维沙盘](https://xxxlzhxxx.github.io/guanxi-3d-tour/frames/overview-b.jpg)](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=overview)
 
-![观玺全区鸟瞰](public/frames/overview-b.jpg)
+建议用支持 WebGL 2 的新版桌面 Chrome。首次打开沙盘需下载约 125 MiB 的主模型。80 ㎡ 样板间会先显示室内，再自动加载约 145 MiB 的园景数据，其中大部分分片与沙盘共用。流量有限时可直接打开 [80 ㎡ 简化园景版](https://xxxlzhxxx.github.io/guanxi-3d-tour/a3/?garden=simple)。
 
-## 本机运行
+## 如何使用
 
-解压完整目录。在 macOS 上可双击 `打开观玺周边沙盘.command` 或 `打开观玺80㎡.command`。启动器使用 Python 3 和 Google Chrome。关闭启动器所在的终端窗口即可停止它启动的服务。
+### 选择看景位置
 
-也可以在仓库根目录执行以下命令。
-
-```sh
-python3 -m http.server 8953 --bind 127.0.0.1 --directory public
-```
-
-使用支持 WebGL 2 的新版 Chrome 访问下列地址。模型分片和贴图均在本地，首次加载需要解压，请保留整个 `public` 目录。直接双击 HTML 文件无法加载这些模块。终端按 Ctrl+C 停止服务。
-
-| 视角 | 本机链接 |
+| 想看什么 | 在线直达 |
 | --- | --- |
-| 全区与周边 | [沙盘总览](http://127.0.0.1:8953/tour/?view=district) |
-| 东门与水景 | [东门前庭](http://127.0.0.1:8953/tour/?view=gateModel) |
-| 富力桃园 | [街区全景](http://127.0.0.1:8953/tour/?view=northernLook) · [A 区](http://127.0.0.1:8953/tour/?view=taoAFront) · [C 区](http://127.0.0.1:8953/tour/?view=taoCFront) |
-| 奥森 ONE | [住宅立面](http://127.0.0.1:8953/tour/?view=oneFront) |
-| 奥海明月 | [北区南门](http://127.0.0.1:8953/tour/?view=moonNorthLook) · [南区南门](http://127.0.0.1:8953/tour/?view=moonSouthLook) |
-| 室内看景 | [118 ㎡ 客厅](http://127.0.0.1:8953/tour/?view=home&room=tv) · [118 ㎡ 主卧](http://127.0.0.1:8953/tour/?view=home&room=master) · [80 ㎡ 客厅窗边](http://127.0.0.1:8953/a3/?room=客厅窗边) |
-| 户型与光影 | [80 ㎡ 户型](http://127.0.0.1:8953/a3/) · [同机位对照](http://127.0.0.1:8953/) |
+| 入口和园林 | [东门与两池](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=gateModel) · [临街涌泉](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=streetJets) · [曲桥](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=bridgeEye) · [下沉水庭](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=courtPhoto) |
+| 楼层与户型 | [18 号楼 5 层](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=floor&building=18&floor=5) · [80 ㎡ 客厅窗边](https://xxxlzhxxx.github.io/guanxi-3d-tour/a3/?room=客厅窗边) · [118 ㎡ 主卧](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=home&room=master) |
+| 北侧街区 | [街区全景](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=northernLook) · [富力桃园 A 区](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=taoAFront) · [富力桃园 C 区](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=taoCFront) · [硅谷小区南门](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=siliconGate) |
+| 其他周边 | [程远大厦](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=chengyuanCourt) · [奥森 ONE](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=oneFront) · [奥海明月北区南门](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=moonNorthLook) · [奥海明月南区南门](https://xxxlzhxxx.github.io/guanxi-3d-tour/tour/?view=moonSouthLook) |
 
-鸟瞰时拖动旋转，滚轮缩放，WASD 平移。自由漫游时按 F 切换飞行或降落，E 或空格上升，Q 下降。楼层看景可以选择楼栋和楼层，再用日照面板查看阴影变化。
+### 从鸟瞰走到窗边
 
-### 坐下看景
+1. 在「全局鸟瞰」中拖动旋转、滚轮缩放，用 **W A S D** 平移。左上角可切换预设视角。「周边」面板可以调整周边建筑的显示和高度。
+2. 点击住宅或切到「楼层看景」，选择楼栋、楼层和朝向。打开「日照」调整日期与时间，比较同一窗口在不同时段的遮挡。按 **G** 切换原版与预计算光照。
+3. 在 12 号楼选择户位可进入 118 ㎡ 样板间。选择有 80 ㎡ 户位的楼栋（例如 18 号楼）可进入 80 ㎡ 样板间。
+4. 在室内拖动环视，用 **W A S D** 或方向键移动。靠近沙发、椅子或床沿，看到提示后按 **E** 坐下。再按 **E**、**Esc** 或移动即可起身。也可以直接点击座位提示。
+5. 想在室外走动时，切到「自由漫游」。按 **F** 起飞或降落，飞行时按 **E** 或空格上升，按 **Q** 下降。可收起漫游面板腾出视野。
 
-在“楼层看景”中选 12 号楼，选择楼层和户位，进入 118 ㎡ 样板间。80 ㎡ 入口也支持相同的坐姿操作。
+### 80 ㎡ 样板间
 
-1. 走近沙发、椅子或床沿，朝向想坐的位置。屏幕下方会显示当前可用座位。
-2. 按 **E** 或点击提示坐下，拖动查看周围。可从上表的客厅、主卧链接直接体验。
-3. 再按 **E**、Esc 或移动即可起身。起身回到坐下前的位置。换房间或调整家具会自动退出坐姿。室外飞行时 E 仍控制上升。
+- **窗外园林**　加载期间可继续走动。点击右上角的园景进度可停止下载，切换到简化园景。点击「简化园景」恢复加载。网络出错时可点「重试园景」。
+- **房间与家具**　点击底部房间名或平面图定位。在「家具试摆」中拖动、旋转或还原家具。摆放结果按户位保存在当前浏览器，分享链接不会带上这些改动。
+- **分享视角**　选好楼栋、户位、楼层和房间后复制地址栏链接。普通链接默认加载全区园景，选择简化园景后链接会保留 `garden=simple`。
 
-## 用 GitHub Pages 发布
+## 仓库结构
 
-无需自备域名。以下流程用于公开仓库。公开前请核对所有分支和历史提交，确保代码、模型、贴图与署名均可公开，且不包含密钥或私人信息。
+```text
+guanxi-3d-tour/
+├── public/                     静态站点的发布根目录
+│   ├── index.html              同机位光影对照页
+│   ├── frames/                 对照页的预渲染画面
+│   ├── tour/                   三维沙盘和 118 ㎡ 样板间
+│   │   ├── index.html          界面、视角菜单、模块入口
+│   │   ├── viewer.js           相机、视角、楼层与漫游控制
+│   │   ├── buildings.json      楼栋、楼层和户位数据
+│   │   ├── apartment.js        118 ㎡ 室内场景
+│   │   ├── seating.mjs         两种户型共用的座位交互
+│   │   ├── packed.js           资源分片清单与读取逻辑
+│   │   ├── assets/             压缩模型、光照等二进制分片
+│   │   └── vendor/             Three.js 和加载器
+│   ├── a3/                     80 ㎡ 独立入口及室内资源
+│   │   ├── tour.js             漫游、户位、门柜和家具试摆
+│   │   ├── layout.json         房间、窗口、家具和预设位置
+│   │   ├── park.js             园景切换与窗外可见性判断
+│   │   └── assemble.js         在 Web Worker 中重组园景
+│   └── district/               周边建筑、街道、边界与导航
+├── tests/                      Node.js 回归测试
+├── deploy/                     可选的 Linux 安装脚本与 Caddy 配置
+└── .github/workflows/pages.yml GitHub Pages 自动发布流程
+```
 
-1. 在 GitHub 仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。
-2. 到 **Actions → Publish Pages → Run workflow**，选择 `main` 运行。完成后点击部署记录中的站点链接。在项目网址末尾加上 `tour/` 可直接打开三维沙盘，`a3/` 为 80 ㎡ 户型。
-3. 后续将 `public/` 或 [发布流程](.github/workflows/pages.yml) 的变更推送到 `main` 即可自动更新。仅修改说明文件不会触发部署。需要回滚时，将要撤销的站点变更用 `git revert` 还原并推送。
+仓库提供浏览器端源码、可运行的模型和预计算光照数据。原始拍摄素材、建模工程和离线烘焙工具链未收录。80 ㎡ 页面也会读取 `tour/` 和 `district/`，部署时请保留整个 `public/`。
 
-工作流只上传 `public/` 里的静态文件，无需填写个人令牌。公开仓库中的其余文件和提交历史仍可通过 GitHub 访问。使用自己的仓库时，请把本文在线链接的用户名和仓库名换成自己的，并保留相对资源路径。
+## 如何开发
 
-## 自有服务器部署
+### 启动预览
 
-这是静态 WebGL 应用。运行只需要完整的 `public/`，无需构建、数据库或 API 凭据。请选择独立站点根目录，保留文件名和子目录结构。服务器要以 JavaScript 类型返回 `.mjs`，按原始字节返回 `.bin`。这些分片由浏览器自行解压，不能额外标记为 `Content-Encoding: gzip`。
-
-### 独立服务
-
-适用于使用 systemd 的 Linux 主机。预装 Caddy 2、Bash、curl、flock 和 cmp。下面用 `demo-host` 表示自己已配置的 SSH 主机别名。检出仓库后，在本机仓库根目录执行。
+准备 Git、Python 3 和新版 Chrome。项目直接使用浏览器 ES 模块，Three.js 已随仓库提供，无需安装 npm 依赖、配置 API 密钥或执行构建。
 
 ```sh
-git archive --format=tar.gz --prefix=guanxi/ -o guanxi-site.tar.gz HEAD public deploy
-scp guanxi-site.tar.gz demo-host:~/
-ssh -t demo-host 'set -e
-  work=$(mktemp -d)
-  tar -xzf guanxi-site.tar.gz -C "$work"
-  cd "$work/guanxi"
-  sudo bash deploy/install.sh'
+git clone https://github.com/xxxlzhxxx/guanxi-3d-tour.git
+cd guanxi-3d-tour
+python3 -m http.server 8953 --bind localhost --directory public
 ```
 
-使用已打包的 `guanxi-site.tar.gz` 时可跳过第一行。若拿到仓库 ZIP，在服务器空目录中解压，进入含 `public` 和 `deploy` 的目录后执行 `sudo bash deploy/install.sh`。
+在 Chrome 打开终端显示的地址，从首页进入沙盘或样板间。也可以在该地址后加 `tour/` 或 `a3/`。按 **Ctrl+C** 停止服务。直接双击 HTML 会受到浏览器对模块和资源读取的限制。
 
-脚本把每次发布放入 `/opt/guanxi-3d-tour/releases/`，通过 `current` 切换版本。独立服务 `guanxi-3d-tour.service` 仅监听 `127.0.0.1:18953`。原有站点的配置、端口和目录保持不变。脚本会检查两个入口、交互模块和模型文件，更新检查失败会切回上一个版本。
+macOS 用户也可以双击仓库根目录的 `打开观玺周边沙盘.command` 或 `打开观玺80㎡.command`。启动器会打开 Chrome，关闭相应的终端窗口即可停止它启动的服务。
 
-### 访问与检查
+### 修改场景
 
-在本机执行 `ssh -N -L 18953:127.0.0.1:18953 demo-host`，打开 [服务器沙盘](http://127.0.0.1:18953/tour/) 或 [服务器户型](http://127.0.0.1:18953/a3/)。关闭隧道只会断开本机访问。
+| 任务 | 从哪里开始 |
+| --- | --- |
+| 增加鸟瞰机位 | 在 `tour/viewer.js` 的 `points` 中配置相机位置与目标点，在 `tour/index.html` 的视角菜单增加同名选项，用 `?view=机位名` 验证。 |
+| 修改东门与水景 | 先看 `tour/east-entry.js` 和 `tour/gate-fountain.js`。改完从正面、俯视和临街三个方向检查。 |
+| 修改周边住宅 | 在 `district/north.mjs` 查找东北片区的楼栋参数，在 `district/housing.js` 调整住宅立面。改变道路或边界后同步检查 `district/navigation.mjs`。 |
+| 修改户型交互 | 80 ㎡ 的定位和碰撞见 `a3/layout.json`、`a3/logic.mjs`。118 ㎡ 的室内控制见 `tour/apartment.js`。改动座位时要测试东西户镜像。 |
+| 修改光照 | 全区日照计算见 `tour/solar.js`，80 ㎡ 室内光照见 `a3/lighting.js`。 |
 
-若需对外提供 HTTPS，可在已有反向代理中为独立域名添加站点，转发到上述回环地址。例如使用 Caddy 时，将示例域名换成实际域名，并按现有站点的访问策略配置认证。
+表内路径均相对 `public/`。新增资源时使用相对路径，避免站点部署到项目子目录后出现 404。修改带 `?v=` 的模块时一并更新引用处的版本号。替换模型分片时要同步更新清单，并检查 80 ㎡ 园景引用的共享分片。
 
-```caddyfile
-tour.example.org {
-    reverse_proxy 127.0.0.1:18953
-}
-```
+### 测试改动
 
-只向浏览器提供 `public/`。不要把仓库根目录、部署归档、SSH 文件、服务器配置或环境变量放入站点目录。私有仓库的访问权限不会延伸到已发布的网站。
-
-在服务器上可用以下命令检查。回滚需要已有一次成功的旧部署，命令在解压目录执行。
-
-```sh
-systemctl is-active guanxi-3d-tour.service
-curl -fsSI http://127.0.0.1:18953/tour/seating.mjs
-curl -fsSI http://127.0.0.1:18953/a3/room.bin
-# 仅在需要回滚时运行
-sudo bash deploy/install.sh --rollback
-```
-
-## 模型范围
-
-- 富力桃园 C 区按八栋示意，临街中段留空。红棕砖墙搭配浅色竖框。A 区板楼由南向北暂按 6、11、9 层排列，东侧塔楼按 20 层估算。B 区两排长板楼沿用原高度。
-- 奥森 ONE 参考[小区实景](https://www.wellcee.com/rent-apartment/1698327579749443)按中间宽窗、两侧窄窗、两列百叶和层间挑檐建模，背面和未见部分按同类窗组推定。
-- 奥海明月依据[分区总平图](https://k.sina.com.cn/article_1661725184_630bea0000100t810.html)和[街景与航拍](https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22)估算入口。北区南门暂设在 A8 东侧，南区南门位于 B9 和 B10 之间。门址、宽度和造型未经现场测量。
-- 街区高度、材质、位置和规划设施均为近似值，日照结果仅供可视化参考。精确尺寸和工程结论需以实测及正式资料为准。页面“周边”面板列出了参考来源。
-
-## 维护与校验
-
-`public/district/north.mjs` 定义东北街区楼体、道路与绿化，`public/district/housing.js` 控制住宅外立面，`public/tour/viewer.js` 包含各视角。修改浏览器模块后需同步更新引用处的版本号，避免旧模块留在缓存里。
-
-`public/tour/packed.js` 记录共享资源分片。全区与户型使用同一批预计算资源，`public/a3/assemble.js` 按需重组园景。仓库包含可运行的前端源代码、预计算资源和测试。原始拍摄素材、生成工具链、下载缓存、运行日志和本机配置均未收录。无需配置任何外部服务凭据。
-
-在仓库根目录使用 Node.js 24 或更新版本分别运行以下检查。测试直接读取随包资源，无需安装 npm 依赖。
+使用 Node.js 24 或更高版本，在仓库根目录执行以下命令。
 
 ```sh
 node tests/district.mjs
@@ -118,10 +101,44 @@ node tests/lighting.mjs
 node tests/seating.mjs
 ```
 
-检查覆盖周边楼栋与楼高、射线遮挡与拾取、漫游连通性、户型布局、接触阴影和园景可见性。模型数据更新后应同时在 Chrome 核对实际画面。
+四组测试分别覆盖街区与漫游、户型布局与通行、光照与园景、坐下与起身。提交前再用 Chrome 验证实际画面，尤其是不同楼层的窗外遮挡、切换户位后的朝向和移动时的帧率。80 ㎡ 的「户型依据」面板提供漫游帧率测试。
+
+## 如何部署
+
+### GitHub Pages
+
+当前站点由 [Publish Pages](https://github.com/xxxlzhxxx/guanxi-3d-tour/actions/workflows/pages.yml) 发布，使用 GitHub 提供的域名。工作流只上传 `public/`，无需另建发布分支。
+
+1. 在自己的公开仓库中保留 `main` 分支和 [发布配置](https://github.com/xxxlzhxxx/guanxi-3d-tour/blob/main/.github/workflows/pages.yml)。如果使用 Fork，先在 **Actions** 中启用工作流，并把 README 里的网址换成自己的站点和仓库地址。
+2. 打开 **Settings → Pages → Build and deployment**，将 **Source** 设为 **GitHub Actions**。
+3. 首次发布时进入 **Actions → Publish Pages → Run workflow**，选择 `main`。成功后从部署记录打开站点，分别检查首页、`tour/` 和 `a3/`。
+4. 以后将 `public/` 或发布配置的改动推送到 `main` 即可自动部署。只更新 README 或测试不会触发发布。要回滚时，用 `git revert` 撤销相应的站点提交并推送。
+
+仓库公开后，任何人都能查看源码和历史提交。推送前请检查暂存内容，避免提交密钥、环境配置、日志或私人素材。
+
+### 其他静态服务器
+
+将 `public/` 内的文件原样复制到站点根目录，保留目录结构。启用 HTTPS 和目录首页 `index.html`。确保 `.mjs` 以 JavaScript 类型返回，`.bin` 以原始字节返回。压缩分片由浏览器解压，服务器不要给原文件额外标注 `Content-Encoding: gzip`。
+
+已有 Linux 主机时，可在安装了 systemd、Caddy 2、Bash、curl、flock 和 cmp 的主机上检出仓库，从仓库根目录运行以下命令。
+
+```sh
+sudo bash deploy/install.sh
+systemctl is-active guanxi-3d-tour.service
+```
+
+独立服务只监听回环地址的 18953 端口。对外提供访问时需由现有 HTTPS 反向代理转发到该端口。安装脚本会检查页面和模型，更新失败时恢复旧版本。已有上一个成功版本时，运行 `sudo bash deploy/install.sh --rollback` 可手动回滚。
+
+## 模型依据与使用范围
+
+楼层、材质、门址和规划设施含估算值。室内参考样板间与图纸，部分户位采用镜像布局。80 ㎡ 的日夜切换展示固定光照效果。需要按日期观察遮挡时，请使用沙盘的「日照」面板。画面仅供参考，尺寸和日照结论以实测及正式资料为准。
+
+- 富力桃园 C 区按八栋示意，A 区板楼从南到北暂按 6、11、9 层排列，东侧塔楼按 20 层估算。
+- 奥森 ONE 参考[住宅实景](https://www.wellcee.com/rent-apartment/1698327579749443)制作窗组和百叶，未见部分按相邻立面推定。
+- 奥海明月依据[分区总平图](https://k.sina.com.cn/article_1661725184_630bea0000100t810.html)和[街景与航拍](https://ggzyfw.beijing.gov.cn/cmsbj/u/cms/cn.gov.bjggzyfw.www/202607/7504765599141.pdf#page=22)估算出入口。北区南门暂设在 A8 东侧，南区南门位于 B9 和 B10 之间。
 
 ## 第三方资源
 
-- Three.js 及附带模块保留 [MIT 许可](public/tour/vendor/LICENSE)。
+- Three.js 及附带模块保留 [MIT 许可](https://github.com/xxxlzhxxx/guanxi-3d-tour/blob/main/public/tour/vendor/LICENSE)。
 - 天空环境使用 Poly Haven 的 [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky)。
-- 远景地标的照片署名和许可保存在模型节点的“原照作者”和“许可”字段，相关原图改编部分沿用 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 或 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。各项第三方权利归原权利人所有。
+- 远景地标照片的作者和许可记录在模型节点的「原照作者」和「许可」字段。相关改编部分沿用 [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) 或 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。各项第三方权利归原权利人所有。

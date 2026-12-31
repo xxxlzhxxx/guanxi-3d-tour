@@ -8,7 +8,7 @@ registerHooks({resolve(id,context,next){
 }})
 const T=await import('three')
 const {floorContacts}=await import('../public/a3/contact.js')
-const {windowPark,exposed}=await import('../public/a3/park.js')
+const {windowPark,exposed,gardenControl}=await import('../public/a3/park.js')
 const plan=JSON.parse(fs.readFileSync('public/a3/layout.json'))
 const buf=gunzipSync(fs.readFileSync('public/a3/transport.bin'))
 const floor=floorContacts(plan,buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength),1024*1024*4)
@@ -64,4 +64,66 @@ for(const sign of [1,-1]){
     camera.lookAt(2*sign,1,0);park.frame(camera,2,9)
     assert(!root.children.some(m=>m.visible))
 }
-console.log({rays,mirror:'pass',host:'pass',lod:'pass',contact:'pass'})
+// A normal visit starts with the garden, even when the link specifies only a flat.
+// The benchmark and an explicit simple view must avoid any background download.
+const oldHistory=globalThis.history
+let lastQuery
+globalThis.history={replaceState(_state,_title,url){lastQuery=new URLSearchParams(url)}}
+function visit(query,load=async()=>{}){
+    const button={setAttribute(k,v){this[k]=v}}
+    const results={loads:0,errors:0,visible:false}
+    const garden=gardenControl(button,new URLSearchParams(query),{
+        load(signal,progress){results.loads++;return load(signal,progress)},
+        show(full){results.visible=full},
+        failed(){results.errors++}
+    })
+    return {garden,button,results}
+}
+for(const query of ['', 'room=客厅窗边', 'building=18&floor=5&unit=4&flat=east', 'garden=full']){
+    const {garden,button,results}=visit(query)
+    assert.equal(await garden.start(),true)
+    assert.equal(button['aria-pressed'],'true')
+    assert.equal(await button.onclick(),false)
+    assert.equal(lastQuery.get('garden'),'simple')
+    assert.equal(await button.onclick(),true)
+    assert.equal(lastQuery.has('garden'),false)
+    assert.equal(results.loads,1)
+    assert.equal(results.visible,true)
+}
+for(const query of ['garden=simple','bench=1&garden=full']){
+    const {garden,results}=visit(query)
+    assert.equal(await garden.start(),false)
+    assert.equal(results.loads,0)
+    assert.equal(await garden.enable(),true)
+}
+{
+    let release,first
+    const {garden,button,results}=visit('floor=8&room=主卧',async(signal,progress)=>{
+        if(first)return
+        first=signal
+        await new Promise(resolve=>{release=resolve})
+        progress(.75)
+    })
+    const pending=garden.start()
+    await button.onclick()
+    assert(first.aborted)
+    assert.equal(lastQuery.get('floor'),'8')
+    assert.equal(lastQuery.get('room'),'主卧')
+    await button.onclick()
+    release()
+    assert.equal(await pending,false)
+    assert.equal(button.textContent,'全区园景')
+    assert.equal(results.errors,0)
+}
+{
+    let retry=false
+    const {garden,button,results}=visit('',async()=>{if(!retry)throw Error('network')})
+    assert.equal(await garden.start(),false)
+    assert.equal(results.errors,1)
+    assert.equal(results.visible,false)
+    retry=true
+    assert.equal(await button.onclick(),true)
+}
+if(oldHistory===undefined)delete globalThis.history
+else globalThis.history=oldHistory
+console.log({rays,mirror:'pass',host:'pass',lod:'pass',contact:'pass',garden:'pass'})
